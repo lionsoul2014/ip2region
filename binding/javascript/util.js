@@ -77,12 +77,6 @@ function _parse_ipv6_addr(v6String) {
     const ipBytes = Buffer.alloc(16);
     let str = v6String.trim(), end = 16;
 
-    // a zone id (fe80::1%eth0) doesn't change the address
-    const zone = str.indexOf('%');
-    if (zone > -1) {
-        str = str.substring(0, zone);
-    }
-
     // an embedded ipv4 address (::ffff:1.2.3.4) takes the last 4 bytes
     const lastColon = str.lastIndexOf(':');
     if (str.indexOf('.', lastColon) > -1) {
