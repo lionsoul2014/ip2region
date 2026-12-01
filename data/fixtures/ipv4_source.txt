@@ -1,0 +1,7 @@
+# Rebuild ip2region_v4.xdb from maker/golang:
+# go run . gen --src=../../data/fixtures/ipv4_source.txt --dst=../../data/fixtures/ip2region_v4.xdb --version=ipv4
+0.0.0.0|0.255.255.255|Reserved|Reserved|Reserved|0|0
+1.0.0.0|1.0.0.255|Australia|Queensland|0|0|AU
+1.0.1.0|1.0.1.255|中国|福建省|福州市|中国电信|CN
+1.0.8.0|1.0.8.255|中国|广东省|广州市|中国电信|CN
+1.2.3.0|1.2.3.255|Australia|Queensland|Brisbane|0|AU

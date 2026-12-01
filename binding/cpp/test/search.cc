@@ -11,7 +11,7 @@ void test(xdb::search_t& s, const std::string& ip, const std::string& region) {
 void test_ipv4(int policy) {
     std::cout << "Testing IPv4 " << prompt[policy];
 
-    xdb::search_t s("../../data/ip2region_v4.xdb", xdb::ipv4, policy);
+    xdb::search_t s("../../data/fixtures/ip2region_v4.xdb", xdb::ipv4, policy);
     test(s, "0.0.0.0", "Reserved|Reserved|Reserved|0|0");
     test(s, "1.2.3.4", "Australia|Queensland|Brisbane|0|AU");
 
@@ -21,7 +21,7 @@ void test_ipv4(int policy) {
 void test_ipv6(int policy) {
     std::cout << "Testing IPv6 " << prompt[policy];
 
-    xdb::search_t s("../../data/ip2region_v6.xdb", xdb::ipv6, policy);
+    xdb::search_t s("../../data/fixtures/ip2region_v6.xdb", xdb::ipv6, policy);
     test(s, "::1", "");
     test(s, "2001:200:124::", "Japan|Tokyo|Asagaya-minami|WIDE Project|JP");
     test(s, "2001:200:124::", "Japan|Tokyo|Asagaya-minami|WIDE Project|JP");

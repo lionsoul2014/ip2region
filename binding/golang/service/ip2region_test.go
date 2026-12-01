@@ -5,11 +5,14 @@
 package service
 
 import (
+	"bufio"
+	"errors"
 	"fmt"
+	"io"
+	"os"
+	"strings"
 	"sync"
-	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/lionsoul2014/ip2region/binding/golang/xdb"
 )
@@ -206,7 +209,7 @@ func TestConcurrentCall(t *testing.T) {
 		t.Fatalf("failed to create v6 config: %s", err)
 	}
 
-	v4Bytes, err := xdb.ParseIP("219.133.110.197")
+	v4Bytes, err := xdb.ParseIP("1.2.3.4")
 	if err != nil {
 		t.Fatal("invalid ipv4 address")
 	}
@@ -216,6 +219,13 @@ func TestConcurrentCall(t *testing.T) {
 		t.Fatalf("invalid ipv6 address")
 	}
 
+	v4Region := sourceRegion(t, "../../../data/ipv4_source.txt", v4Bytes)
+	v6Region := sourceRegion(t, "../../../data/ipv6_source.txt", v6Bytes)
+	// Different regions let the searches below tell the address families apart.
+	if v4Region == "" || v6Region == "" || v4Region == v6Region {
+		t.Fatalf("source regions = %q (IPv4), %q (IPv6), want two different non-empty regions", v4Region, v6Region)
+	}
+
 	fmt.Printf("v4Config: %s\n", v4Config)
 	fmt.Printf("v6Config: %s\n", v6Config)
 	ip2region, err := NewIp2Region(v4Config, v6Config)
@@ -223,51 +233,71 @@ func TestConcurrentCall(t *testing.T) {
 		t.Fatalf("failed to create ip2region service: %s", err)
 	}
 
-	coroutines := 100
+	defer ip2region.Close()
+	const coroutines = 100
 	var wg sync.WaitGroup
-	var count int64 = 0
-	tStart := time.Now()
 	for i := 0; i < coroutines; i++ {
 		wg.Add(1)
 		go func() {
-			var ipBytes []byte
+			defer wg.Done()
 			for i := 0; i < 5000; i++ {
-				if i%2 == 0 {
-					ipBytes = v4Bytes
-				} else {
-					ipBytes = v6Bytes
+				ipBytes, want := v4Bytes, v4Region
+				if i%2 == 1 {
+					ipBytes, want = v6Bytes, v6Region
 				}
 
 				region, err := ip2region.Search(ipBytes)
 				if err != nil {
-					fmt.Printf("Error: failed to search(%s): %s", xdb.IP2String(ipBytes), err)
-					break
+					t.Errorf("Search(%s) returned unexpected error: %v", xdb.IP2String(ipBytes), err)
+					return
 				}
 
-				if l := len(ipBytes); l == 4 {
-					if region != "中国|广东省|深圳市|电信|CN" {
-						fmt.Print("Error: region not equals")
-						break
-					}
-				} else {
-					if region != "中国|广东省|深圳市|电信|CN" {
-						fmt.Print("Error: region not equals")
-						break
-					}
+				if region != want {
+					t.Errorf("Search(%s) = %q, want %q", xdb.IP2String(ipBytes), region, want)
+					return
 				}
-
-				atomic.AddInt64(&count, 1)
 			}
-
-			// mark all searches finished for this coroutine
-			wg.Done()
 		}()
 	}
 
-	// wait for all the searches to finished
 	wg.Wait()
-	costs := time.Since(tStart)
-	fmt.Printf("%d searches finished in %s, avg took: %s\n", count, costs, costs/time.Duration(count))
-	ip2region.Close()
-	fmt.Print("ip2region closed gracefully")
+}
+
+// sourceRegion returns the region of the range in srcFile that covers ip.
+func sourceRegion(t *testing.T, srcFile string, ip []byte) string {
+	t.Helper()
+	handle, err := os.Open(srcFile)
+	if err != nil {
+		t.Fatalf("failed to open %s: %v", srcFile, err)
+	}
+	defer handle.Close()
+
+	reader := bufio.NewReader(handle)
+	for {
+		line, err := reader.ReadString('\n')
+		if err != nil && !errors.Is(err, io.EOF) {
+			t.Fatalf("failed to read %s: %v", srcFile, err)
+		}
+
+		if l := strings.TrimSpace(line); l != "" && l[0] != '#' {
+			ps := strings.SplitN(l, "|", 3)
+			if len(ps) != 3 {
+				t.Fatalf("invalid segment %q in %s", l, srcFile)
+			}
+
+			sip, sErr := xdb.ParseIP(ps[0])
+			eip, eErr := xdb.ParseIP(ps[1])
+			if sErr != nil || eErr != nil {
+				t.Fatalf("invalid segment %q in %s", l, srcFile)
+			}
+
+			if len(sip) == len(ip) && xdb.IPCompare(sip, ip) <= 0 && xdb.IPCompare(ip, eip) <= 0 {
+				return ps[2]
+			}
+		}
+
+		if errors.Is(err, io.EOF) {
+			t.Fatalf("%s is not covered by %s", xdb.IP2String(ip), srcFile)
+		}
+	}
 }

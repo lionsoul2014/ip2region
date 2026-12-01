@@ -3,9 +3,14 @@ require "logstash/devutils/rspec/spec_helper"
 require "logstash/filters/ip2region"
 
 describe LogStash::Filters::Ip2region do
-  data_dir = File.expand_path("../../../../data", __dir__)
-  v4_database = File.join(data_dir, "ip2region_v4.xdb")
-  v6_database = File.join(data_dir, "ip2region_v6.xdb")
+  fixtures_dir = File.expand_path("../../../../data/fixtures", __dir__)
+  v4_database = File.join(fixtures_dir, "ip2region_v4.xdb")
+  v6_database = File.join(fixtures_dir, "ip2region_v6.xdb")
+
+  v4_ip = "1.2.3.4"
+  v6_ip = "240e:3b7:3272:d8d0:db09:c067:8d59:539e"
+  v4_fields = { "country" => "Australia", "province" => "Queensland", "city" => "Brisbane", "country_code" => "AU" }
+  v6_fields = { "country" => "中国", "province" => "广东省", "city" => "深圳市", "isp" => "电信", "country_code" => "CN" }
 
   describe "with both xdb files" do
     config <<-CONFIG
@@ -19,28 +24,17 @@ describe LogStash::Filters::Ip2region do
       }
     CONFIG
 
-    sample({ "ip" => "1.2.3.4" }) do
-      expect(subject.get("ip2region")).to eq(
-        "country" => "Australia",
-        "province" => "Queensland",
-        "city" => "Brisbane",
-        "country_code" => "AU"
-      )
+    sample({ "ip" => v4_ip }) do
+      expect(subject.get("ip2region")).to eq(v4_fields)
       expect(subject.get("tags")).to eq(["located"])
     end
 
-    sample({ "ip" => "240e:3b7:3272:d8d0:db09:c067:8d59:539e" }) do
-      expect(subject.get("ip2region")).to eq(
-        "country" => "中国",
-        "province" => "广东省",
-        "city" => "深圳市",
-        "isp" => "电信",
-        "country_code" => "CN"
-      )
+    sample({ "ip" => v6_ip }) do
+      expect(subject.get("ip2region")).to eq(v6_fields)
     end
 
-    sample({ "ip" => "::ffff:1.2.3.4" }) do
-      expect(subject.get("[ip2region][country]")).to eq("Australia")
+    sample({ "ip" => "::ffff:#{v4_ip}" }) do
+      expect(subject.get("ip2region")).to eq(v4_fields)
     end
 
     ["not-an-ip", "localhost", "1.2.3", "1.2.3.4/24", ""].each do |value|
@@ -70,12 +64,12 @@ describe LogStash::Filters::Ip2region do
         }
       CONFIG
 
-      sample({ "ip" => "1.2.3.4" }) do
-        expect(subject.get("[ip2region][city]")).to eq("Brisbane")
+      sample({ "ip" => v4_ip }) do
+        expect(subject.get("ip2region")).to eq(v4_fields)
       end
 
-      sample({ "ip" => "240e:3b7:3272:d8d0:db09:c067:8d59:539e" }) do
-        expect(subject.get("[ip2region][city]")).to eq("深圳市")
+      sample({ "ip" => v6_ip }) do
+        expect(subject.get("ip2region")).to eq(v6_fields)
       end
     end
   end
@@ -93,11 +87,11 @@ describe LogStash::Filters::Ip2region do
       }
     CONFIG
 
-    sample({ "client" => { "ip" => "1.2.3.4" } }) do
+    sample({ "client" => { "ip" => v4_ip } }) do
       expect(subject.get("[client][geo]")).to eq("country_name" => "Australia", "region_name" => "Queensland")
     end
 
-    sample({ "client" => { "ip" => "240e:3b7:3272:d8d0:db09:c067:8d59:539e" } }) do
+    sample({ "client" => { "ip" => v6_ip } }) do
       expect(subject.get("[client][geo]")).to be_nil
       expect(subject.get("tags")).to eq(["_no_region"])
     end

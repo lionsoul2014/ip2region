@@ -14,9 +14,10 @@ META-INF/
 *.jar
 !dbMaker-*.jar
 
-# ignore all xdb except the one in ./data/
+# ignore all xdb except the one in ./data/ and the test fixtures
 *.xdb
 !/data/*.xdb
+!/data/fixtures/*.xdb
 
 # Package Files #
 .settings/

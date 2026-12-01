@@ -1,6 +1,6 @@
 use Test::Nginx::Socket 'no_plan';
 
-my $data = '/usr/src/ip2region/data';
+my $fixtures = '/usr/src/ip2region/data/fixtures';
 
 add_block_preprocessor(sub {
     my $block = shift;
@@ -14,8 +14,8 @@ add_block_preprocessor(sub {
         $block->set_value('http_config', <<"_EOC_");
 set_real_ip_from 127.0.0.1;
 real_ip_header X-Real-IP;
-ip2region_db $data/ip2region_v4.xdb;
-ip2region_db6 $data/ip2region_v6.xdb;
+ip2region_db $fixtures/ip2region_v4.xdb;
+ip2region_db6 $fixtures/ip2region_v6.xdb;
 _EOC_
     }
 
@@ -64,7 +64,7 @@ Australia|Queensland|0|0|AU
 --- http_config
 set_real_ip_from 127.0.0.1;
 real_ip_header X-Real-IP;
-ip2region_db /usr/src/ip2region/data/ip2region_v4.xdb vectorIndex;
+ip2region_db /usr/src/ip2region/data/fixtures/ip2region_v4.xdb vectorIndex;
 --- more_headers
 X-Real-IP: 1.0.1.1
 --- response_body chomp
@@ -76,7 +76,7 @@ X-Real-IP: 1.0.1.1
 --- http_config
 set_real_ip_from 127.0.0.1;
 real_ip_header X-Real-IP;
-ip2region_db6 /usr/src/ip2region/data/ip2region_v6.xdb file;
+ip2region_db6 /usr/src/ip2region/data/fixtures/ip2region_v6.xdb file;
 --- more_headers
 X-Real-IP: 2001:200:101::1
 --- response_body chomp
@@ -88,7 +88,7 @@ Japan|Tokyo|Tokyo|WIDE Project|JP
 --- http_config
 set_real_ip_from 127.0.0.1;
 real_ip_header X-Real-IP;
-ip2region_db /usr/src/ip2region/data/ip2region_v4.xdb;
+ip2region_db /usr/src/ip2region/data/fixtures/ip2region_v4.xdb;
 --- more_headers
 X-Real-IP: 2001:200:101::1
 --- response_body eval
@@ -98,7 +98,29 @@ X-Real-IP: 2001:200:101::1
 
 === TEST 7: ip2region_db rejects an IPv6 database
 --- http_config
-ip2region_db /usr/src/ip2region/data/ip2region_v6.xdb;
+ip2region_db /usr/src/ip2region/data/fixtures/ip2region_v6.xdb;
 --- must_die
 --- error_log
 ip2region_db expects IPv4 xdb file, but got IPv6
+
+
+
+=== TEST 8: IPv4 address in the released database
+--- http_config
+set_real_ip_from 127.0.0.1;
+real_ip_header X-Real-IP;
+ip2region_db /usr/src/ip2region/data/ip2region_v4.xdb;
+--- more_headers
+X-Real-IP: 1.0.1.1
+--- response_body_like: ^[^|]+(\|[^|]*){4}$
+
+
+
+=== TEST 9: IPv6 address in the released database
+--- http_config
+set_real_ip_from 127.0.0.1;
+real_ip_header X-Real-IP;
+ip2region_db6 /usr/src/ip2region/data/ip2region_v6.xdb;
+--- more_headers
+X-Real-IP: 2001:200:101::1
+--- response_body_like: ^[^|]+(\|[^|]*){4}$

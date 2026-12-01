@@ -1,10 +1,20 @@
 package org.lionsoul.ip2region.service;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
+import java.io.BufferedReader;
+import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Collections;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.Test;
 import org.lionsoul.ip2region.xdb.InetAddressException;
@@ -90,7 +100,7 @@ public class Ip2RegionTest {
     }
 
     @Test
-    public void TestConcurrentCall() throws IOException, XdbException, InetAddressException, InterruptedException, InvalidConfigException {
+    public void TestConcurrentCall() throws IOException, XdbException, InetAddressException, InterruptedException, InvalidConfigException, ExecutionException {
         final Config v4Config = Config.custom()
             .setCachePolicy(Config.VIndexCache)
             .setSearchers(15)
@@ -103,44 +113,40 @@ public class Ip2RegionTest {
             .setXdbPath(ConfigTest.getDataPath("ip2region_v6.xdb"))
             .asV6();
 
-        byte[] v4Bytes = Util.parseIP("113.92.157.29");
+        byte[] v4Bytes = Util.parseIP("1.2.3.4");
         byte[] v6Bytes = Util.parseIP("240e:3b7:3272:d8d0:db09:c067:8d59:539e");
+        final String v4Region = sourceRegion("ipv4_source.txt", v4Bytes);
+        final String v6Region = sourceRegion("ipv6_source.txt", v6Bytes);
+        // Different regions let the searches below tell the address families apart.
+        assertTrue(
+            String.format("source regions = \"%s\" (IPv4), \"%s\" (IPv6), want two different non-empty regions", v4Region, v6Region),
+            !v4Region.isEmpty() && !v6Region.isEmpty() && !v4Region.equals(v6Region));
+        final String v4Search = "search(" + Util.ipToString(v4Bytes) + ")";
+        final String v6Search = "search(" + Util.ipToString(v6Bytes) + ")";
+
         final int threads = 100;
         final Ip2Region ip2Region = Ip2Region.create(v4Config, v6Config);
-        final CountDownLatch latch = new CountDownLatch(threads);
-        final AtomicInteger count = new AtomicInteger(0);
-        final long tStart = System.nanoTime();
-        for (int i = 0; i < threads; i++) {
-            final Runnable t = new Runnable() {
-                @Override
-                public void run() {
-                    for (int i = 0; i < 5000; i++) {
-                        final byte[] ipBytes = i % 2 == 0 ? v4Bytes : v6Bytes;
-                        try {
-                            final String region = ip2Region.search(ipBytes);
-                            if (ipBytes.length == 4) {
-                                assertEquals("v4 region not equals", region, "中国|广东省|深圳市|电信|CN");
-                            } else {
-                                assertEquals("v6 region not equals", region, "中国|广东省|深圳市|电信|CN");
-                            }
-                        } catch (InetAddressException | IOException | InterruptedException e) {
-                            log.errorf("failed to search(%s): %s", Util.ipToString(ipBytes), e.getMessage());
-                        }
-
-                        count.incrementAndGet();
-                    }
-
-                    latch.countDown();
+        final ExecutorService pool = Executors.newFixedThreadPool(threads);
+        try {
+            final Callable<Void> worker = () -> {
+                for (int j = 0; j < 2500; j++) {
+                    assertEquals(v4Search, v4Region, ip2Region.search(v4Bytes));
+                    assertEquals(v6Search, v6Region, ip2Region.search(v6Bytes));
                 }
+                return null;
             };
-            t.run();
+            for (final Future<Void> result : pool.invokeAll(Collections.nCopies(threads, worker))) {
+                result.get();
+            }
+        } finally {
+            pool.shutdownNow();
+            try {
+                // Close the searchers only after every worker has stopped.
+                assertTrue("search workers still running after one minute", pool.awaitTermination(1, TimeUnit.MINUTES));
+            } finally {
+                ip2Region.close();
+            }
         }
-
-        latch.await();
-        final long costs = System.nanoTime() - tStart;
-        log.debugf("%d searches finished in %dms, avg took: %dµs", count.get(), costs / 1000_000, costs / count.get() / 1000);
-        ip2Region.close();
-        log.debugf("ip2region closed gracefully");
     }
 
     @Test
@@ -162,6 +168,34 @@ public class Ip2RegionTest {
 
         ip2Region.close();
         log.debugf("ip2region closed gracefully");
+    }
+
+    // Returns the region of the range in the source file that covers ip.
+    private static String sourceRegion(String srcFile, byte[] ip) throws IOException, InetAddressException {
+        final String srcPath = ConfigTest.getDataPath(srcFile);
+        // java.io takes the code source path on Windows, which java.nio.file rejects.
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(srcPath), StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+
+                final String[] ps = line.split("\\|", 3);
+                if (ps.length != 3) {
+                    throw new AssertionError("invalid segment " + line + " in " + srcPath);
+                }
+
+                final byte[] sip = Util.parseIP(ps[0]);
+                final byte[] eip = Util.parseIP(ps[1]);
+                if (sip.length == ip.length && Util.ipCompare(sip, ip) <= 0 && Util.ipCompare(ip, eip) <= 0) {
+                    return ps[2];
+                }
+            }
+        }
+
+        throw new AssertionError(Util.ipToString(ip) + " is not covered by " + srcPath);
     }
 
 }
