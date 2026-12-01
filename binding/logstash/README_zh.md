@@ -14,7 +14,7 @@ export LOGSTASH_SOURCE=1
 cd binding/logstash
 
 $LOGSTASH_PATH/bin/ruby -S bundle install
-# 从 Maven Central 下载 ip2region-{version}.jar 到 vendor/ 并校验 SHA-1
+# 从 Google Cloud Storage 上的 Maven Central 镜像下载 ip2region-{version}.jar 到 vendor/ 并校验 SHA-1
 $LOGSTASH_PATH/bin/ruby -S bundle exec rake vendor
 $LOGSTASH_PATH/bin/ruby $LOGSTASH_PATH/vendor/jruby/bin/gem build logstash-filter-ip2region.gemspec
 
@@ -22,6 +22,8 @@ $LOGSTASH_PATH/bin/logstash-plugin install logstash-filter-ip2region-1.0.0.gem
 ```
 
 jar 文件会被打包进 gem，没有外网的机器也可以直接用 `logstash-plugin install` 安装。
+
+新版本发布后，镜像可能要过几个小时才能同步到。在那之前，可以把 `vendor.json` 里地址的域名换成 `repo1.maven.org`，路径和 SHA-1 都不用改。
 
 # 配置
 
