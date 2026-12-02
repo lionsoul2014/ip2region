@@ -19,6 +19,13 @@ logging.basicConfig(
 )
 log = logging.getLogger(__name__)
 
+Log_Levels = {
+    "debug": logging.DEBUG,
+    "info": logging.INFO,
+    "warn": logging.WARNING,
+    "error": logging.ERROR,
+}
+
 
 def print_help():
     print("ip2region xdb python maker")
@@ -30,6 +37,7 @@ def print_help():
 def gen_db():
     src_file, dst_file = "", ""
     index_policy = idx.Vector_Index_Policy
+    log_level = "info"
     # Check input parameters
     for i in range(2, len(sys.argv)):
         r = sys.argv[i]
@@ -37,25 +45,33 @@ def gen_db():
             continue
         if not r.startswith("--"):
             continue
-        s_idx = r.index("=")
+        s_idx = r.find("=")
         if s_idx < 0:
-            print("missing = for args pair '{}'".format(r))
-            return
+            sys.exit("missing = for args pair '{}'".format(r))
         if r[2:s_idx] == "src":
             src_file = r[s_idx + 1 :]
         elif r[2:s_idx] == "dst":
             dst_file = r[s_idx + 1 :]
         elif r[2:s_idx] == "index":
             index_policy = idx.index_policy_from_string(r[s_idx + 1 :])
+        elif r[2:s_idx] == "log-level":
+            log_level = r[s_idx + 1 :]
         else:
-            print("undefined option `{}`".format(r))
-            return
+            sys.exit("undefined option `{}`".format(r))
     if src_file == "" or dst_file == "":
         print("{} gen [command options]".format(sys.argv[0]))
         print("options:")
-        print(" --src string    source ip text file path")
-        print(" --dst string    destination binary xdb file path")
-        return
+        print(" --src string          source ip text file path")
+        print(" --dst string          destination binary xdb file path")
+        print(
+            " --log-level string    set the log level, options: debug/info/warn/error"
+        )
+        sys.exit(2)
+    if log_level not in Log_Levels:
+        sys.exit(
+            "invalid log level `{}`, options: debug/info/warn/error".format(log_level)
+        )
+    logging.getLogger().setLevel(Log_Levels[log_level])
 
     start_time = time.time()
     # Make the binary file

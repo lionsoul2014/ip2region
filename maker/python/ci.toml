@@ -10,6 +10,10 @@ name = "Ruff"
 run = ["uvx", "ruff@0.14.14", "check"]
 
 [[test]]
+name = "Command-line tests"
+run = ["uv", "run", "--no-project", "--python", "3.14", "python", "-m", "unittest", "-v", "main_test"]
+
+[[test]]
 name = "Build the IPv4 xdb"
 run = ["uv", "run", "--no-project", "--python", "3.14", "python", "main.py", "gen", "--src=../../data/ipv4_source.txt", "--dst=./ci-ipv4.xdb"]
 timeout = 1800

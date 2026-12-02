@@ -133,7 +133,7 @@ class Maker:
 
         lines = self.src_handle.read().splitlines()
         for line in lines:
-            logging.info("load segment: `{}`".format(line))
+            logging.debug("load segment: `%s`", line)
             ps = line.split("|", maxsplit=2)
             if len(ps) != 3:
                 raise Exception("invalid ip segment line `{}`".format(line))
@@ -200,11 +200,9 @@ class Maker:
 
         logging.info("try to write the data block ... ")
         for s in self.segments:
-            logging.info("try to write region '{}'...".format(s.region))
+            logging.debug("try to write region '%s'...", s.region)
             if s.region in self.region_pool:
-                logging.info(
-                    " --[Cached] with ptr={}".format(self.region_pool[s.region])
-                )
+                logging.debug(" --[Cached] with ptr=%d", self.region_pool[s.region])
                 continue
             region = bytes(s.region, encoding="utf-8")
             if len(region) > 0xFFFF:
@@ -215,10 +213,10 @@ class Maker:
                 )
             # Get the first ptr of the next region
             pos = self.dst_handle.seek(0, 1)
-            logging.info("{} {} {}".format(pos, region, s.region))
+            logging.debug("%d %s %s", pos, region, s.region)
             self.dst_handle.write(region)
             self.region_pool[s.region] = pos
-            logging.info(" --[Added] with ptr={}".format(pos))
+            logging.debug(" --[Added] with ptr=%d", pos)
         # 2. Write the index block and cache the super index block
         logging.info("try to write the segment index block ... ")
         counter, start_index_ptr, end_index_ptr = 0, -1, -1
@@ -230,9 +228,7 @@ class Maker:
                 raise Exception("empty region info for segment '{}'".format(sg.region))
 
             seg_list = sg.split()
-            logging.info(
-                "try to index segment({} split) {} ...".format(len(seg_list), sg)
-            )
+            logging.debug("try to index segment(%d split) %s ...", len(seg_list), sg)
             for s in seg_list:
                 pos = self.dst_handle.seek(0, 1)
 
@@ -243,8 +239,8 @@ class Maker:
                     dp=self.region_pool[sg.region],
                 )
                 self.dst_handle.write(s_index.encode())
-                logging.info(
-                    "|-segment index: {}, ptr: {}, segment: {}".format(counter, pos, s)
+                logging.debug(
+                    "|-segment index: %d, ptr: %d, segment: %s", counter, pos, s
                 )
                 self.set_vector_index(s.start_ip, pos)
                 counter += 1
