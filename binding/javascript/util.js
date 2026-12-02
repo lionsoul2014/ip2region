@@ -72,6 +72,51 @@ function _parse_ipv4_addr(v4String) {
     return ipBytes;
 }
 
+function _is_digit(c) {
+    return c >= '0' && c <= '9';
+}
+
+function _is_hex(c) {
+    return _is_digit(c) || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+}
+
+// a dotted ipv4 address: four decimal parts of 0-255 without leading zeros
+function _is_dotted_ipv4(v4String) {
+    const ps = v4String.split('.');
+    if (ps.length != 4) {
+        return false;
+    }
+
+    for (const p of ps) {
+        if (p.length == 0 || p.length > 3 || (p.length > 1 && p[0] == '0')) {
+            return false;
+        }
+        for (const c of p) {
+            if (!_is_digit(c)) {
+                return false;
+            }
+        }
+        if (parseInt(p, 10) > 255) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+// a group of an ipv6 address: one to four hex digits
+function _is_hex_group(part) {
+    if (part.length == 0 || part.length > 4) {
+        return false;
+    }
+    for (const c of part) {
+        if (!_is_hex(c)) {
+            return false;
+        }
+    }
+    return true;
+}
+
 // parse ipv6 address
 function _parse_ipv6_addr(v6String) {
     const ipBytes = Buffer.alloc(16);
@@ -81,7 +126,7 @@ function _parse_ipv6_addr(v6String) {
     const lastColon = str.lastIndexOf(':');
     if (str.indexOf('.', lastColon) > -1) {
         const v4String = str.substring(lastColon + 1);
-        if (!/^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/.test(v4String)) {
+        if (!_is_dotted_ipv4(v4String)) {
             throw new Error(`invalid ipv4 part '${v4String}' in ipv6 address`);
         }
         _parse_ipv4_addr(v4String).copy(ipBytes, 12);
@@ -104,7 +149,7 @@ function _parse_ipv6_addr(v6String) {
 
     const write = (parts, offset) => {
         for (const part of parts) {
-            if (!/^[0-9a-fA-F]{1,4}$/.test(part)) {
+            if (!_is_hex_group(part)) {
                 throw new Error(`invalid ipv6 part '${part}', a valid hex number expected`);
             }
             ipBytes.writeUint16BE(parseInt(part, 16), offset);
