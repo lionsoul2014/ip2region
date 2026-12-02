@@ -59,13 +59,25 @@ runs:
         go-version: ${{ inputs.version }}
         cache-dependency-path: ${{ inputs.component }}/go.sum
 
+    # Maven Central rate-limits the egress IPs that hosted runners share, so
+    # Maven tries the Maven Central mirror on Google Cloud Storage first and
+    # Central after it.
     - if: inputs.toolchain == 'java'
       uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
       with:
         distribution: zulu
         java-version: ${{ inputs.version }}
-        cache: maven
-        cache-dependency-path: ${{ inputs.component }}/pom.xml
+        mvn-repositories: google-maven-central:https://maven-central.storage-download.googleapis.com/maven2/:false
+        mvn-plugin-repositories: google-maven-central:https://maven-central.storage-download.googleapis.com/maven2/:false
+        mvn-repositories-prioritize-central: false
+
+    # Each job keeps its own Maven cache. The lint job only compiles, and a
+    # cache it saved would lack the plugins and dependencies the tests need.
+    - if: inputs.toolchain == 'java'
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.m2/repository
+        key: maven-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('{0}/pom.xml', inputs.component)) }}
 
     - if: inputs.toolchain == 'node'
       uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0

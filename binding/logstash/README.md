@@ -14,7 +14,7 @@ export LOGSTASH_SOURCE=1
 cd binding/logstash
 
 $LOGSTASH_PATH/bin/ruby -S bundle install
-# download ip2region-{version}.jar from Maven Central into vendor/ and verify its SHA-1
+# download ip2region-{version}.jar from the Maven Central mirror on Google Cloud Storage into vendor/ and verify its SHA-1
 $LOGSTASH_PATH/bin/ruby -S bundle exec rake vendor
 $LOGSTASH_PATH/bin/ruby $LOGSTASH_PATH/vendor/jruby/bin/gem build logstash-filter-ip2region.gemspec
 
@@ -22,6 +22,8 @@ $LOGSTASH_PATH/bin/logstash-plugin install logstash-filter-ip2region-1.0.0.gem
 ```
 
 The jar is packed into the gem, so `logstash-plugin install` works on hosts without network access.
+
+The mirror can take several hours to pick up a new release. Until it does, replace the host in the `vendor.json` URL with `repo1.maven.org`; the path and the SHA-1 stay the same.
 
 # Configuration
 
