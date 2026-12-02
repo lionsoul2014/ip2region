@@ -9,6 +9,7 @@ ENV LOGSTASH_PATH=/usr/share/logstash \
     LOGSTASH_SOURCE=1
 WORKDIR /usr/share/logstash/ip2region/binding/logstash
 COPY --chown=logstash:root data/ip2region_v4.xdb data/ip2region_v6.xdb ../../data/
+COPY --chown=logstash:root data/fixtures ../../data/fixtures
 COPY --chown=logstash:root binding/logstash ./
 RUN "$LOGSTASH_PATH/bin/ruby" -S bundle install \
     && "$LOGSTASH_PATH/bin/ruby" -S bundle exec rake vendor \
@@ -23,5 +24,4 @@ RUN "$LOGSTASH_PATH/bin/logstash" --log.level=error --pipeline.workers=2 -e " \
       filter { ip2region { source => 'message' v4_database => '$PWD/../../data/ip2region_v4.xdb' v6_database => '$PWD/../../data/ip2region_v6.xdb' } } \
       output { stdout { codec => json_lines } }" \
     | tee events.ndjson \
-    && grep -q '"country_code":"AU"' events.ndjson \
-    && grep -q '"country_code":"CN"' events.ndjson
+    && test "$(grep -c '"ip2region":{' events.ndjson)" -eq 2

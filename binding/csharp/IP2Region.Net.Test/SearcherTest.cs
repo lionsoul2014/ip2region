@@ -18,65 +18,41 @@ public class SearcherTest
     private readonly string _xdbPathV4 = Path.Combine(AppContext.BaseDirectory, "TestData", "ip2region_v4.xdb");
     private readonly string _xdbPathV6 = Path.Combine(AppContext.BaseDirectory, "TestData", "ip2region_v6.xdb");
 
-    [Theory]
-    [InlineData("58.251.27.201", "中国|广东省|深圳市|联通|CN", "v4")]
-    [InlineData("114.114.114.114", "中国|江苏省|南京市|0|CN", "v4")]
-    [InlineData("119.29.29.29", "中国|北京市|北京市|腾讯|CN", "v4")]
-    [InlineData("223.5.5.5", "中国|浙江省|杭州市|阿里|CN", "v4")]
-    [InlineData("180.76.76.76", "中国|北京市|北京市|百度|CN", "v4")]
-    [InlineData("8.8.8.8", "United States|California|0|Google LLC|US", "v4")]
-    [InlineData("240e:3b7:3272:d8d0:db09:c067:8d59:539e", "中国|广东省|深圳市|电信|CN", "v6")]
-    public void TestSearchCacheContent(string ip, string expected, string version)
-    {
-        var _xdbPath = version == "v4" ? _xdbPathV4 : _xdbPathV6;
-        var contentSearcher = new Searcher(CachePolicy.Content, _xdbPath);
-        var region = contentSearcher.Search(ip);
-        Assert.Equal(expected, region);
-    }
+    // The IO counts depend on the index layout, which data/fixtures keeps fixed.
+    private readonly string _fixturePathV4 = Path.Combine(AppContext.BaseDirectory, "TestData", "fixtures", "ip2region_v4.xdb");
 
     [Theory]
-    [InlineData("58.251.27.201", "中国|广东省|深圳市|联通|CN", "v4")]
-    [InlineData("114.114.114.114", "中国|江苏省|南京市|0|CN", "v4")]
-    [InlineData("119.29.29.29", "中国|北京市|北京市|腾讯|CN", "v4")]
-    [InlineData("223.5.5.5", "中国|浙江省|杭州市|阿里|CN", "v4")]
-    [InlineData("180.76.76.76", "中国|北京市|北京市|百度|CN", "v4")]
-    [InlineData("8.8.8.8", "United States|California|0|Google LLC|US", "v4")]
-    [InlineData("240e:3b7:3272:d8d0:db09:c067:8d59:539e", "中国|广东省|深圳市|电信|CN", "v6")]
-    public void TestSearchCacheVector(string ip, string expected, string version)
+    [InlineData("58.251.0.0", "v4")]
+    [InlineData("58.251.255.255", "v4")]
+    [InlineData("58.251.27.201", "v4")]
+    [InlineData("114.114.114.114", "v4")]
+    [InlineData("119.29.29.29", "v4")]
+    [InlineData("223.5.5.5", "v4")]
+    [InlineData("180.76.76.76", "v4")]
+    [InlineData("8.8.8.8", "v4")]
+    [InlineData("240e:3b7:3272:d8d0:db09:c067:8d59:539e", "v6")]
+    [InlineData("240e:044d:2d00:0000:0000:0000:0000:0000", "v6")]
+    public void TestSearchCachePolicies(string ip, string version)
     {
-        var _xdbPath = version == "v4" ? _xdbPathV4 : _xdbPathV6;
-        var vectorSearcher = new Searcher(CachePolicy.VectorIndex, _xdbPath);
-        var region = vectorSearcher.Search(ip);
-        Assert.Equal(expected, region);
-    }
-
-    [Theory]
-    [InlineData("58.251.0.0", "中国|广东省|深圳市|联通|CN", "v4")]
-    [InlineData("58.251.255.255", "中国|广东省|深圳市|联通|CN", "v4")]
-    [InlineData("58.251.27.201", "中国|广东省|深圳市|联通|CN", "v4")]
-    [InlineData("114.114.114.114", "中国|江苏省|南京市|0|CN", "v4")]
-    [InlineData("119.29.29.29", "中国|北京市|北京市|腾讯|CN", "v4")]
-    [InlineData("223.5.5.5", "中国|浙江省|杭州市|阿里|CN", "v4")]
-    [InlineData("180.76.76.76", "中国|北京市|北京市|百度|CN", "v4")]
-    [InlineData("8.8.8.8", "United States|California|0|Google LLC|US", "v4")]
-    [InlineData("240e:3b7:3272:d8d0:db09:c067:8d59:539e", "中国|广东省|深圳市|电信|CN", "v6")]
-    [InlineData("240e:044d:2d00:0000:0000:0000:0000:0000", "中国|云南省|楚雄|电信|CN", "v6")]
-    public void TestSearchCacheFile(string ip, string expected, string version)
-    {
-        var _xdbPath = version == "v4" ? _xdbPathV4 : _xdbPathV6;
-        var fileSearcher = new Searcher(CachePolicy.File, _xdbPath);
-        var region = fileSearcher.Search(ip);
-        Assert.Equal(expected, region);
+        var path = version == "v4" ? _xdbPathV4 : _xdbPathV6;
+        var expected = SourceRegion(ip, version);
+        var policies = new[] { CachePolicy.File, CachePolicy.VectorIndex, CachePolicy.Content };
+        var regions = policies.Select(policy =>
+        {
+            using var searcher = new Searcher(policy, path);
+            return (policy, region: searcher.Search(ip));
+        });
+        Assert.Equal(policies.Select(policy => (policy, region: (string?)expected)), regions);
     }
 
     [Fact]
     public void IoCount_File_Ok()
     {
-        var searcher = new Searcher(CachePolicy.File, _xdbPathV4);
-        searcher.Search("58.251.27.201");
+        var searcher = new Searcher(CachePolicy.File, _fixturePathV4);
+        searcher.Search("1.2.3.4");
         Assert.Equal(3, searcher.IoCount);
 
-        searcher.Search("58.251.27.201");
+        searcher.Search("1.2.3.4");
         Assert.Equal(3, searcher.IoCount);
 
         searcher.Dispose();
@@ -85,11 +61,11 @@ public class SearcherTest
     [Fact]
     public void IoCount_Vector_Ok()
     {
-        var searcher = new Searcher(CachePolicy.VectorIndex, _xdbPathV4);
-        searcher.Search("58.251.27.201");
+        var searcher = new Searcher(CachePolicy.VectorIndex, _fixturePathV4);
+        searcher.Search("1.2.3.4");
         Assert.Equal(2, searcher.IoCount);
 
-        searcher.Search("58.251.27.201");
+        searcher.Search("1.2.3.4");
         Assert.Equal(2, searcher.IoCount);
 
         searcher.Dispose();
@@ -98,30 +74,31 @@ public class SearcherTest
     [Fact]
     public void IoCount_Content_Ok()
     {
-        var searcher = new Searcher(CachePolicy.Content, _xdbPathV4);
-        searcher.Search("58.251.27.201");
+        var searcher = new Searcher(CachePolicy.Content, _fixturePathV4);
+        searcher.Search("1.2.3.4");
         Assert.Equal(0, searcher.IoCount);
 
-        searcher.Search("58.251.27.201");
+        searcher.Search("1.2.3.4");
         Assert.Equal(0, searcher.IoCount);
 
         searcher.Dispose();
     }
 
     [Theory]
-    [InlineData("58.251.255.255", "中国|广东省|深圳市|联通|CN")]
-    public void Search_Ip_Ok(string ipStr, string expected)
+    [InlineData("58.251.255.255")]
+    public void Search_Ip_Ok(string ipStr)
     {
         var fileSearcher = new Searcher(CachePolicy.File, _xdbPathV4);
         var ipAddress = IPAddress.Parse(ipStr);
         var region = fileSearcher.Search(ipAddress);
-        Assert.Equal(expected, region);
+        Assert.Equal(SourceRegion(ipStr, "v4"), region);
     }
 
     [Theory]
-    [InlineData("58.251.255.255", "中国|广东省|深圳市|联通|CN")]
-    public void AddIP2RegionService_Ok(string ipStr, string expected)
+    [InlineData("58.251.255.255")]
+    public void AddIP2RegionService_Ok(string ipStr)
     {
+        var expected = SourceRegion(ipStr, "v4");
         var services = new ServiceCollection();
         services.AddIP2RegionService(_xdbPathV4, CachePolicy.File);
 
@@ -159,5 +136,38 @@ public class SearcherTest
             Assert.Equal(s1, ps[2]);
             Assert.Equal(s2, ps[2]);
         }
+    }
+
+    // Returns the region of the source range that covers ip.
+    private static string SourceRegion(string ip, string version)
+    {
+        var target = IPAddress.Parse(ip).GetAddressBytes();
+        var srcPath = Path.Combine(AppContext.BaseDirectory, "TestData", $"ip{version}_source.txt");
+        foreach (var line in File.ReadLines(srcPath).Select(l => l.Trim()))
+        {
+            if (line.Length == 0 || line.StartsWith('#'))
+            {
+                continue;
+            }
+
+            var ps = line.Split("|", 3);
+            if (ps.Length != 3
+                || !IPAddress.TryParse(ps[0], out var start)
+                || !IPAddress.TryParse(ps[1], out var end))
+            {
+                throw new FormatException($"invalid segment `{line}` in {srcPath}");
+            }
+
+            var sip = start.GetAddressBytes();
+            var eip = end.GetAddressBytes();
+            if (sip.Length == target.Length
+                && sip.AsSpan().SequenceCompareTo(target) <= 0
+                && target.AsSpan().SequenceCompareTo(eip) <= 0)
+            {
+                return ps[2];
+            }
+        }
+
+        throw new InvalidOperationException($"{ip} is not covered by {srcPath}");
     }
 }

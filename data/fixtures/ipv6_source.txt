@@ -1,0 +1,7 @@
+# Rebuild ip2region_v6.xdb from maker/golang:
+# go run . gen --src=../../data/fixtures/ipv6_source.txt --dst=../../data/fixtures/ip2region_v6.xdb --version=ipv6
+2001:200:101::|2001:200:101:ffff:ffff:ffff:ffff:ffff|Japan|Tokyo|Tokyo|WIDE Project|JP
+2001:200:124::|2001:200:124:ffff:ffff:ffff:ffff:ffff|Japan|Tokyo|Asagaya-minami|WIDE Project|JP
+2001:4860:4860::8888|2001:4860:4860::8888|United States|Florida|Miami|Google LLC|US
+240e:3b7:3272:d8d0::|240e:3b7:3272:d8d0:ffff:ffff:ffff:ffff|中国|广东省|深圳市|电信|CN
+240e:3b7:3273:51d0::|240e:3b7:3273:51d0:ffff:ffff:ffff:ffff|中国|广东省|深圳市|电信|CN

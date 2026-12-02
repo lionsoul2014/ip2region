@@ -25,6 +25,23 @@ name = "Unit tests"
 run = ["go", "test", "./..."]
 timeout = 900
 
+# The binding tests share the databases under data/fixtures.
+[[test]]
+name = "Generate the IPv4 test fixture"
+run = ["go", "run", ".", "gen", "--src=../../data/fixtures/ipv4_source.txt", "--dst=fixture_v4.xdb", "--version=ipv4"]
+
+[[test]]
+name = "Compare the IPv4 test fixture with the committed one"
+run = ["ip2region-ci", "xdb-diff", "../../data/fixtures/ip2region_v4.xdb", "fixture_v4.xdb"]
+
+[[test]]
+name = "Generate the IPv6 test fixture"
+run = ["go", "run", ".", "gen", "--src=../../data/fixtures/ipv6_source.txt", "--dst=fixture_v6.xdb", "--version=ipv6"]
+
+[[test]]
+name = "Compare the IPv6 test fixture with the committed one"
+run = ["ip2region-ci", "xdb-diff", "../../data/fixtures/ip2region_v6.xdb", "fixture_v6.xdb"]
+
 [[accept]]
 name = "Generate the IPv4 xdb"
 run = ["go", "run", ".", "gen", "--src=../../data/ipv4_source.txt", "--dst=ip2region_v4.xdb", "--version=ipv4"]
