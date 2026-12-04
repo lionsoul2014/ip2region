@@ -18,6 +18,10 @@ name = "Run test_ip_compare"
 run = ["lua", "util_test.lua", "test_ip_compare"]
 
 [[test]]
+name = "Run test_ip_to_string"
+run = ["lua", "util_test.lua", "test_ip_to_string"]
+
+[[test]]
 name = "Run test_load_header"
 run = ["lua", "util_test.lua", "test_load_header"]
 

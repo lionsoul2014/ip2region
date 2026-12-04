@@ -161,6 +161,39 @@ function tests.test_ip_search()
 end
 
 
+function tests.test_ip_to_string()
+    -- only the longest run of zero parts is compressed, the first one on a tie
+    local ip_list = {
+        {"1:0:0:2:0:0:0:3", "1:0:0:2::3"},
+        {"1:0:0:0:2:0:0:3", "1::2:0:0:3"},
+        {"1:0:0:2:0:0:3:4", "1::2:0:0:3:4"},
+        {"0:0:1:0:0:0:0:2", "0:0:1::2"},
+        {"0:0:0:0:0:0:0:0", "::"},
+        {"0:0:0:0:0:0:0:1", "::1"},
+        {"1:0:0:0:0:0:0:0", "1::"},
+        {"1:0:2:3:4:5:6:7", "1:0:2:3:4:5:6:7"},
+        {"2001:db8:0:0:1:0:0:1", "2001:db8::1:0:0:1"}
+    }
+
+    for _, ip_pair in ipairs(ip_list) do
+        local ip_bytes, err = xdb.parse_ip(ip_pair[1])
+        if err ~= nil then
+            error(string.format("failed to parse ip address `%s`: %s", ip_pair[1], err))
+        end
+
+        local ip_str = xdb.ip_to_string(ip_bytes)
+        print(string.format("ip_to_string(`%s`): %s", ip_pair[1], ip_str))
+        if ip_str ~= ip_pair[2] then
+            error(string.format("ip_to_string(`%s`): `%s` != `%s`", ip_pair[1], ip_str, ip_pair[2]))
+        end
+
+        ip_str = xdb.ip_to_string(ip_bytes, false)
+        if ip_str ~= ip_pair[1] then
+            error(string.format("ip_to_string(`%s`, false): `%s` != `%s`", ip_pair[1], ip_str, ip_pair[1]))
+        end
+    end
+end
+
 -- check and call the function
 
 local func_name = arg[1]
