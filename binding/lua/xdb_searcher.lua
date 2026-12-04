@@ -519,71 +519,43 @@ end
 
 local function _ipv6_to_string(ip_bytes, compress)
     local ps = {}
-    local last_hex, need_compress = -1, false
     for i = 1, #ip_bytes, 2 do
         local hex = (string.byte(ip_bytes, i) << 8) | string.byte(ip_bytes, i + 1)
         table.insert(ps, string.format("%x", hex))
-
-        -- check the necessity for compress
-        if last_hex > -1
-            and hex == 0
-            and last_hex == 0 then
-            need_compress = true
-        end
-
-        -- reset the last hex
-        last_hex = hex
     end
 
-    -- print('need_compress', need_compress)
-    if need_compress == false
-        or (compress ~= nil and compress == false) then
+    if compress ~= nil and compress == false then
         return table.concat(ps, ':'), nil
     end
 
-    -- auto compression of consecutive zero
-    local i, j, length, mi = 1, 0, #ps, #ps + 1
-    local _ = {}
+    -- find the longest run of consecutive zero parts (the first one on a tie),
+    -- only a run of at least two parts is compressed (RFC 5952 section 4.2).
+    local best_start, best_len = 0, 1
+    local i, length = 1, #ps
     while i <= length do
-        if i >= length or j > 0 then
-            table.insert(_, ps[i])
-            goto continue
-        end
-
-        if ps[i] ~= '0' or ps[i+1] ~= '0' then
-            table.insert(_, ps[i])
-            goto continue
-        end
-
-        -- find the first two zero part
-        -- and keep find all the zero part
-        i = i + 2
-        while i <= length do
-            if ps[i] ~= '0' then
-                i = i - 1
-                break
-            end
+        if ps[i] ~= '0' then
             i = i + 1
+        else
+            local j = i
+            while j <= length and ps[j] == '0' do
+                j = j + 1
+            end
+
+            if j - i > best_len then
+                best_start, best_len = i, j - i
+            end
+
+            i = j
         end
-
-        -- make sure there is an empty head.
-        if #_ == 0 then
-            table.insert(_, '')
-        end
-
-        table.insert(_, '') -- empty for double colon
-
-        -- make sure there is an empty tail
-        if i == mi and #_ < length then
-            table.insert(_, '')
-        end
-
-        --continue
-        ::continue::
-        i = i + 1
     end
 
-    return table.concat(_, ':')
+    if best_start == 0 then
+        return table.concat(ps, ':'), nil
+    end
+
+    local head = table.concat(ps, ':', 1, best_start - 1)
+    local tail = table.concat(ps, ':', best_start + best_len, length)
+    return head .. '::' .. tail, nil
 end
 
 function xdb.ip_to_string(ip_bytes, compress)

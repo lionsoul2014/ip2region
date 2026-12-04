@@ -112,3 +112,29 @@ test('test load content', () => {
     let content = util.loadContentFromFile(dbPath);
     console.log(`dbPath: ${dbPath}, content: ${content.length}}`);
 });
+test('ipv6 to string compresses only the longest zero run', () => {
+    const toBytes = (parts) => {
+        const buff = Buffer.alloc(16);
+        parts.forEach((v, i) => buff.writeUint16BE(v, i * 2));
+        return buff;
+    };
+
+    const cases = [
+        [[1, 0, 0, 2, 0, 0, 0, 3], '1:0:0:2::3'],
+        [[1, 0, 0, 0, 2, 0, 0, 3], '1::2:0:0:3'],
+        [[1, 0, 0, 2, 0, 0, 3, 4], '1::2:0:0:3:4'],
+        [[0, 0, 1, 0, 0, 0, 0, 2], '0:0:1::2'],
+        [[0, 0, 0, 0, 0, 0, 0, 0], '::'],
+        [[0, 0, 0, 0, 0, 0, 0, 1], '::1'],
+        [[1, 0, 0, 0, 0, 0, 0, 0], '1::'],
+        [[1, 0, 2, 3, 4, 5, 6, 7], '1:0:2:3:4:5:6:7'],
+        [[0x2001, 0xdb8, 0, 0, 1, 0, 0, 1], '2001:db8::1:0:0:1']
+    ];
+
+    cases.forEach(([parts, expected]) => {
+        const ipBytes = toBytes(parts);
+        expect(util.ipToString(ipBytes)).toBe(expected);
+        expect(util.parseIP(expected)).toEqual(ipBytes);
+        expect(util.ipToString(ipBytes, false)).toBe(parts.map(v => v.toString(16)).join(':'));
+    });
+});
