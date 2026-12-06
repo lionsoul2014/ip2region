@@ -30,7 +30,7 @@ XDB_PUBLIC(int) xdb_region_buffer_alloc(xdb_region_buffer_t *region, int length)
         return 1;
     }
 
-    // no allocation supports for the buffer wapper
+    // no allocation supports for the buffer wrapper
     if (region->type == xdb_region_buffer_wrapper) {
         if ((size_t) length >= region->length) {
             return 2;
@@ -61,7 +61,7 @@ XDB_PUBLIC(int) xdb_region_buffer_alloc(xdb_region_buffer_t *region, int length)
 static char * _empty_region_string = "\0";
 
 XDB_PUBLIC(int) xdb_region_buffer_empty(xdb_region_buffer_t *region) {
-    // no allocation supports for the buffer wapper
+    // no allocation supports for the buffer wrapper
     if (region->type == xdb_region_buffer_wrapper) {
         region->value[0] = '\0';
         return 0;
@@ -276,7 +276,7 @@ XDB_PUBLIC(int) xdb_search(xdb_searcher_t *xdb, const bytes_ip_t *ip_bytes, int 
 }
 
 XDB_PRIVATE(int) read(xdb_searcher_t *xdb, long offset, char *buffer, size_t length) {
-    // @Note: heap-buffer-overflow may happend here CUZ of corrupted .xdb file.
+    // @Note: heap-buffer-overflow may happen here CUZ of corrupted .xdb file.
     // so check the access offset and final ptr here.
     // Offset: private read for Vector / Binary / Region data ONLY.
     if (offset < xdb_header_info_length) {

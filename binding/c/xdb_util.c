@@ -299,7 +299,7 @@ XDB_PUBLIC(int) xdb_verify_from_file(const char *db_path) {
 // ip compare for IPv4
 // ip1 - with Big endian byte order parsed from an input
 // ip2 - with Little endian byte order read from the xdb index.
-// to compatiable with the Little Endian encoded IPv4 on xdb 2.0.
+// to compatible with the Little Endian encoded IPv4 on xdb 2.0.
 XDB_PRIVATE(int) _ipv4_sub_compare(const bytes_ip_t *ip_bytes, int bytes, const char *buffer, int offset) {
     register int i0, i1;
     for (int i = 0, j = offset + bytes - 1; i < bytes; i++, j--) {
@@ -435,7 +435,7 @@ XDB_PUBLIC(xdb_version_t *) xdb_parse_v4_ip(const string_ip_t *ip_string, bytes_
         return NULL;
     }
 
-    // encode the address to buffer with big endian byte bufffer.
+    // encode the address to buffer with big endian byte buffer.
     buffer[0] = (addr.s_addr) & 0xFF;
     buffer[1] = (addr.s_addr >> 8) & 0xFF;
     buffer[2] = (addr.s_addr >> 16) & 0xFF;
