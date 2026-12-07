@@ -112,6 +112,18 @@ test('test load content', () => {
     let content = util.loadContentFromFile(dbPath);
     console.log(`dbPath: ${dbPath}, content: ${content.length}}`);
 });
+
+test('ip parse and to string', () => {
+    [
+        '1:0:0:2::3',
+        '1::2:0:0:3',
+        '5::8:7:0:0'
+    ].forEach(ip1 => {
+        const ipDst = util.ipToString(util.parseIP(ip1))
+        console.log(`ipToString(parseIP(${ip1})): ${ipDst}`)
+    })
+})
+
 test('ipv6 to string compresses only the longest zero run', () => {
     const toBytes = (parts) => {
         const buff = Buffer.alloc(16);
