@@ -186,7 +186,7 @@ def version_from_header(header: Header) -> Optional[Version]:
 
 def le_get_uint32(buff: bytes, offset: int) -> int:
     """
-    decode an unsinged 4-bytes int from a buffer started from offset
+    decode an unsigned 4-bytes int from a buffer started from offset
     with little byte endian
     """
     return (
@@ -199,7 +199,7 @@ def le_get_uint32(buff: bytes, offset: int) -> int:
 
 def le_get_uint16(buff: bytes, offset: int) -> int:
     """
-    decode an unsinged 2-bytes short from a buffer started from offset
+    decode an unsigned 2-bytes short from a buffer started from offset
     with little byte endian
     """
     return ((buff[offset]) & 0x000000FF) | ((buff[offset + 1] << 8) & 0x0000FF00)

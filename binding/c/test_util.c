@@ -186,7 +186,7 @@ int test_ip_compare(void) {
     return errcode;
 }
 
-// please register your function heare
+// please register your function here
 static test_func_t _test_function_list[] = {
     // xdb buffer
     {"test_load_header", test_load_header},
