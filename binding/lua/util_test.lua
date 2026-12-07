@@ -49,6 +49,53 @@ function tests.test_parse_ip()
     end
 end
 
+function tests.test_parse_ipv6()
+    -- valid addresses and their parts
+    local ip_list = {
+        {"::2:3:4:5:6:7:8", "0:2:3:4:5:6:7:8"},
+        {"1:2:3:4:5:6:7::", "1:2:3:4:5:6:7:0"},
+        {"1::3:4:5:6:7:8", "1:0:3:4:5:6:7:8"},
+        {"1:2:3:4:5:6:7:8", "1:2:3:4:5:6:7:8"},
+        {"::", "0:0:0:0:0:0:0:0"},
+        {"::1", "0:0:0:0:0:0:0:1"},
+        {"1::", "1:0:0:0:0:0:0:0"},
+        {"2001:db8::1:0:0:1", "2001:db8:0:0:1:0:0:1"},
+        {" fe80::1 ", "fe80:0:0:0:0:0:0:1"}
+    }
+
+    for _, ip_pair in ipairs(ip_list) do
+        local ip_bytes, err = xdb.parse_ip(ip_pair[1])
+        if err ~= nil then
+            error(string.format("failed to parse ip address `%s`: %s", ip_pair[1], err))
+        end
+
+        local ip_str = xdb.ip_to_string(ip_bytes, false)
+        print(string.format("parse_ip(`%s`): %s", ip_pair[1], ip_str))
+        if ip_str ~= ip_pair[2] then
+            error(string.format("parse_ip(`%s`): `%s` != `%s`", ip_pair[1], ip_str, ip_pair[2]))
+        end
+    end
+
+    -- invalid addresses must return an error
+    local bad_list = {
+        "1:2:3", "1:2:3:4:5:6:7", "1:2:3:4:5:6:7:8:9", "1:2:3:4::5:6:7:8",
+        "1:2:3:4:5:6:7:", ":1:2:3:4:5:6:7", "1:::2", "1::2::3", "12345::"
+    }
+
+    for _, ip_str in ipairs(bad_list) do
+        local ok, ip_bytes, err = pcall(xdb.parse_ip, ip_str)
+        if not ok then
+            error(string.format("parse_ip(`%s`) raised: %s", ip_str, ip_bytes))
+        end
+
+        if err == nil then
+            error(string.format("parse_ip(`%s`): expected an error, got %s", ip_str, xdb.ip_to_string(ip_bytes, false)))
+        end
+
+        print(string.format("parse_ip(`%s`): %s", ip_str, err))
+    end
+end
+
 function tests.test_ip_compare()
     local ip_list = {
         {"1.0.0.0", "1.0.0.1", -1},

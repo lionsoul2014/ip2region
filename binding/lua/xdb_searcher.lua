@@ -393,7 +393,7 @@ local function split(str, sep)
         end
 
         -- reset the start index
-        sIndex = mi + 1
+        sIndex = mi + #sep
     end
 
     return ps
@@ -423,71 +423,51 @@ local function _parse_ipv4_addr(v4_str)
 end
 
 local function _parse_ipv6_addr(v6_str)
-    local ps = split(v6_str, ':')
-    if #ps < 3 or #ps > 8 then
-        return nil, string.format("invalid ipv6 address `%s`", v6_str)
+    v6_str = v6_str:match("^%s*(.-)%s*$")
+
+    -- the double colon may appear at most once and stands for one or more zero parts
+    local dc_ps = split(v6_str, '::')
+    if #dc_ps > 2 then
+        return nil, "invalid ipv6 address: multi double colon detected"
     end
 
-    local bytes = {
-        0x00, 0x00, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00
-    }
-
-    local v
-    local i, dc_num, offset, length = 1, 0, 1, #ps
-
-    -- process the v6 parts
-    while i <= length do
-        local s = ps[i]:match("^%s*(.-)%s*$")
-        -- Double colon check and auto padding
-        if #s == 0 then
-            -- ONLY one double colon allow
-            if dc_num > 0 then
-                return nil, "invalid ipv6 address: multi double colon detected"
-            end
-
-            -- clear all the consecutive spaces
-            local start = i
-            i = i + 1
-            while true do
-                s = ps[i]:match("^%s*(.-)%s*$")
-                if #s > 0 then
-                    i = i - 1
-                    break
-                end
-
-                if i >= length then
-                    break
-                end
-
-                i = i + 1
-            end
-
-            dc_num = 1
-            -- padding = 9 - start - left
-            local padding = 9 - start - (length - i)
-            offset = offset + 2 * padding
-            -- print("-> i ", i, "start", start, "padding: ", padding, "offset", offset)
-            goto continue
+    local ps
+    if #dc_ps == 1 then
+        ps = split(v6_str, ':')
+        if #ps ~= 8 then
+            return nil, string.format("invalid ipv6 address `%s`", v6_str)
+        end
+    else
+        local left = #dc_ps[1] == 0 and {} or split(dc_ps[1], ':')
+        local right = #dc_ps[2] == 0 and {} or split(dc_ps[2], ':')
+        if #left + #right > 7 then
+            return nil, string.format("invalid ipv6 address `%s`", v6_str)
         end
 
-        v = tonumber(s, 16);
+        -- left parts, zero padding for the double colon, then the right parts
+        ps = left
+        for _ = 1, 8 - #left - #right do
+            table.insert(ps, "0")
+        end
+        for _, s in ipairs(right) do
+            table.insert(ps, s)
+        end
+    end
+
+    local bytes = {}
+    for _, p in ipairs(ps) do
+        local s = p:match("^%s*(.-)%s*$")
+        local v = tonumber(s, 16)
         if v == nil then
-            return nil, string.format("invalid ipv6 part `%s`, a valid hex number expected", ps[i])
+            return nil, string.format("invalid ipv6 part `%s`, a valid hex number expected", p)
         end
 
         if v < 0 or v > 0xFFFF then
-            return nil, string.format("invalid ipv6 part `%s` should >= 0 and <= 65534", ps[i])
+            return nil, string.format("invalid ipv6 part `%s` should >= 0 and <= 65534", p)
         end
 
-        bytes[offset] = (v >> 8) & 0xFF
-        bytes[offset+1] = (v  & 0xFF)
-        offset = offset + 2
-
-        ::continue::
-        i = i + 1
+        table.insert(bytes, (v >> 8) & 0xFF)
+        table.insert(bytes, v & 0xFF)
     end
 
     return string.char(table.unpack(bytes))
