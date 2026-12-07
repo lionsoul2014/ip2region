@@ -74,43 +74,47 @@ function _parse_ipv4_addr(v4String) {
 
 // parse ipv6 address
 function _parse_ipv6_addr(v6String) {
-    let ps = v6String.split(':', 8);
-    if (ps.length < 3) {
-        throw new Error('invalid ipv6 address');
+    // check the double colon first.
+    var dc_ps = v6String.split('::')
+    var dc_ct = dc_ps.length
+    if (dc_ct > 2) {
+        throw new Error(`invalid ipv6 address with multi double colon detected: ${v6String}`)
     }
 
-    let dc_num = 0, offset = 0;
+    var ps = [];
     const ipBytes = Buffer.alloc(16);
+    if (dc_ct == 1) {
+        ps = dc_ps[0].split(':');
+        if (ps.length != 8) {
+            throw new Error(`invalid ipv6 address with ps(${ps.length}) != 8: ${v6String}`)
+        }
+    } else {
+        const ps0 = dc_ps[0].split(':');
+        const ps1 = dc_ps[1].split(':');
+        if (ps0.length + ps1.length > 8) {
+            throw new Error(`invalid ipv6 address with ps > 8: ${v6String}`)
+        }
+
+        // left parts
+        ps.push(...ps0);
+        // zero padding
+        const paddingNum = 8 - ps0.length - ps1.length;
+        for (var i = 0; i < paddingNum; i++) {
+            ps.push('0');
+        }
+        // right parts
+        ps.push(...ps1);
+    }
+
+    // check the parts
+    var offset = 0;
     for (var i = 0; i < ps.length; i++) {
-        let s = ps[i].trim();
+        let s = ps[i].trim();   // should we trim it ?
 
-        // Double colon check and auto padding
+        // empty string
         if (s.length == 0) {
-            // ONLY one double colon allow
-            if (dc_num > 0) {
-                throw new Error('invalid ipv6 address: multi double colon detected');
-            }
-
-            let start = i, mi = ps.length - 1;
-            // clear all the consecutive spaces
-            for (i++;;) {
-                s = ps[i].trim();
-                if (s.length > 0) {
-                    i--;
-                    break;
-                }
-
-                if (i >= mi) {
-                    break;
-                }
-
-                i++;
-            }
-
-            dc_num = 1;
-            // padding = 8 - start - left
-            let padding = 8 - start - (mi - i);
-            offset += 2 * padding;
+            ipBytes.writeUint16BE(0x00, offset);
+            offset += 2;
             continue;
         }
 
@@ -131,7 +135,8 @@ function _parse_ipv6_addr(v6String) {
 }
 
 
-// parse the specified string ip and return its bytes
+// parse the specified string ip and return its bytes.
+// @Note embedded v4 address is not supported yet.
 // @param  ip string
 // @return Buffer
 export function parseIP(ipString) {

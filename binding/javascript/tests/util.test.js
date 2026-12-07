@@ -113,17 +113,6 @@ test('test load content', () => {
     console.log(`dbPath: ${dbPath}, content: ${content.length}}`);
 });
 
-test('ip parse and to string', () => {
-    [
-        '1:0:0:2::3',
-        '1::2:0:0:3',
-        '5::8:7:0:0'
-    ].forEach(ip1 => {
-        const ipDst = util.ipToString(util.parseIP(ip1))
-        console.log(`ipToString(parseIP(${ip1})): ${ipDst}`)
-    })
-})
-
 test('ipv6 to string compresses only the longest zero run', () => {
     const toBytes = (parts) => {
         const buff = Buffer.alloc(16);
@@ -150,3 +139,25 @@ test('ipv6 to string compresses only the longest zero run', () => {
         expect(util.ipToString(ipBytes, false)).toBe(parts.map(v => v.toString(16)).join(':'));
     });
 });
+
+test('ip parse and to string', () => {
+    [
+        '1:0:0:2::3',
+        '1::2:0:0:3',
+        '5::8:7:0:0',
+        '1:2:3:4:5:6:7::',
+        '1:2:3:4:5:6:7:8',
+        '1:2:3:4:5:6:7:8:9'
+    ].forEach(ip1 => {
+        let ipBytes
+        try {
+            ipBytes = util.parseIP(ip1)
+        } catch (err) {
+            console.log(`parseIP(${ip1}): ${err}`)
+            return
+        }
+
+        const ipDst = util.ipToString(ipBytes)
+        console.log(`ipToString(parseIP(${ip1})): ${ipDst}`)
+    })
+})
