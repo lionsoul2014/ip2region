@@ -155,63 +155,44 @@ function _ipv4_to_string(v4Bytes) {
 
 // ipv6 bytes to string
 function _ipv6_to_string(v6Bytes, compress) {
-    let ps = [], needCompress = false;
-    let lastHex = -1, hex = 0;
-    for (var i = 0; i < v6Bytes.length; i += 2) {
-        hex = v6Bytes.readUint16BE(i).toString(16);
-        ps.push(hex);
-     
-        // check the necessity for compress
-        if (lastHex > -1 
-            && hex == 0 && lastHex == 0) {
-            needCompress = true;
-        }
-
-        // reset the last hex
-        lastHex = hex;
+    let ps = [];
+    for (let i = 0; i < v6Bytes.length; i += 2) {
+        ps.push(v6Bytes.readUint16BE(i).toString(16));
     }
 
-    if (needCompress == false || compress === false) {
+    if (compress === false) {
         return ps.join(':');
     }
 
-    // auto compression of consecutive zero
-    let _ = [], mi = ps.length - 1;
-    for (i = 0; i < ps.length; i++) {
-        if (i >= mi) {
-            _.push(ps[i]);
-            continue;
-        }
-
-        if (ps[i] != '0' || ps[i+1] != '0') {
-            _.push(ps[i]);
-            continue;
-        }
-
-        // find the first two zero part
-        // and keep find all the zero part
-        for (i += 2; i < ps.length;) {
-            if (ps[i] != '0') {
-                i--;
-                break;
-            }
+    // find the longest run of consecutive zero parts (the first one on a tie),
+    // only a run of at least two parts is compressed (RFC 5952 section 4.2).
+    let bestStart = -1, bestLen = 1;
+    for (let i = 0; i < ps.length;) {
+        if (ps[i] != '0') {
             i++;
+            continue;
         }
 
-        // make sure there is an empty head.
-        if (_.length == 0) {
-            _.push('');
+        let j = i;
+        while (j < ps.length && ps[j] == '0') {
+            j++;
         }
 
-        _.push(''); // empty for double colon
-
-        // make sure there is an empty tail
-        if (i == ps.length && _.length < ps.length) {
-            _.push('');
+        if (j - i > bestLen) {
+            bestStart = i;
+            bestLen = j - i;
         }
+
+        i = j;
     }
 
-    return _.join(':');
+    if (bestStart == -1) {
+        return ps.join(':');
+    }
+
+    const head = ps.slice(0, bestStart).join(':');
+    const tail = ps.slice(bestStart + bestLen).join(':');
+    return head + '::' + tail;
 }
 
 // bytes ip to humen-readable string ip
