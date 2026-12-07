@@ -81,8 +81,7 @@ function _parse_ipv6_addr(v6String) {
         throw new Error(`invalid ipv6 address with multi double colon detected: ${v6String}`)
     }
 
-    var ps = [];
-    const ipBytes = Buffer.alloc(16);
+    var ps = null;
     if (dc_ct == 1) {
         ps = dc_ps[0].split(':');
         if (ps.length != 8) {
@@ -96,18 +95,22 @@ function _parse_ipv6_addr(v6String) {
         }
 
         // left parts
-        ps.push(...ps0);
+        // ps.push(...ps0);
+        ps = ps0
+
         // zero padding
         const paddingNum = 8 - ps0.length - ps1.length;
         for (var i = 0; i < paddingNum; i++) {
             ps.push('0');
         }
+
         // right parts
         ps.push(...ps1);
     }
 
     // check the parts
     var offset = 0;
+    const ipBytes = Buffer.alloc(16);
     for (var i = 0; i < ps.length; i++) {
         let s = ps[i].trim();   // should we trim it ?
 
