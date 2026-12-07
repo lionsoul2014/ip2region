@@ -393,7 +393,7 @@ local function split(str, sep)
         end
 
         -- reset the start index
-        sIndex = mi + 1
+        sIndex = mi + #sep
     end
 
     return ps
@@ -423,74 +423,73 @@ local function _parse_ipv4_addr(v4_str)
 end
 
 local function _parse_ipv6_addr(v6_str)
-    local ps = split(v6_str, ':')
-    if #ps < 3 or #ps > 8 then
-        return nil, string.format("invalid ipv6 address `%s`", v6_str)
+    -- check the double colon first
+    local ds_ps = split(v6_str, '::')
+    local ds_ct = #ds_ps
+    if ds_ct > 2 then
+        return nil, "invalid ipv6 address with multi double colon detected"
     end
 
-    local bytes = {
-        0x00, 0x00, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00,
-        0x00, 0x00, 0x00, 0x00
+    local ps = {}
+    if ds_ct == 1 then
+        ps = split(v6_str, ':')
+        if #ps ~= 8 then
+            return ipBytes, string.format("invalid ipv6 address with ps ~= 8: %s", v6_str)
+        end
+    else
+        local ps1 = split(ds_ps[1], ':')
+        local ps2 = split(ds_ps[2], ':')
+        if #ps1 + #ps2 > 8 then
+            return ipBytes, string.format("invalid ipv6 address with ps > 8: %s", v6_str)
+        end
+
+        -- left
+        -- for _, s in ipairs(ps1) do
+        --     table.insert(ps, s)
+        -- end
+        ps = ps1
+
+        -- padding
+        for _ = 1, 8 - #ps1 - #ps2 do
+            table.insert(ps, '0')
+        end
+
+        -- right
+        for _, s in ipairs(ps2) do
+            table.insert(ps, s)
+        end
+    end
+
+    -- check the parts
+    local i, v, offset = 1, 0, 1
+    local ipBytes = {
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     }
-
-    local v
-    local i, dc_num, offset, length = 1, 0, 1, #ps
-
-    -- process the v6 parts
-    while i <= length do
+    for i = 1, #ps do
+        -- trim the part
         local s = ps[i]:match("^%s*(.-)%s*$")
-        -- Double colon check and auto padding
-        if #s == 0 then
-            -- ONLY one double colon allow
-            if dc_num > 0 then
-                return nil, "invalid ipv6 address: multi double colon detected"
+        
+        -- empty part checking
+        if string.len(s) == 0 then
+            v = 0
+        else
+            v = tonumber(s, 16);
+            if v == nil then
+                return ipBytes, string.format("invalid ipv6 part `%s`, a valid hex number expected", ps[i])
             end
 
-            -- clear all the consecutive spaces
-            local start = i
-            i = i + 1
-            while true do
-                s = ps[i]:match("^%s*(.-)%s*$")
-                if #s > 0 then
-                    i = i - 1
-                    break
-                end
-
-                if i >= length then
-                    break
-                end
-
-                i = i + 1
+            if v < 0 or v > 0xFFFF then
+                return ipBytes, string.format("invalid ipv6 part `%s` should >= 0 and <= 65534", ps[i])
             end
-
-            dc_num = 1
-            -- padding = 9 - start - left
-            local padding = 9 - start - (length - i)
-            offset = offset + 2 * padding
-            -- print("-> i ", i, "start", start, "padding: ", padding, "offset", offset)
-            goto continue
         end
 
-        v = tonumber(s, 16);
-        if v == nil then
-            return nil, string.format("invalid ipv6 part `%s`, a valid hex number expected", ps[i])
-        end
-
-        if v < 0 or v > 0xFFFF then
-            return nil, string.format("invalid ipv6 part `%s` should >= 0 and <= 65534", ps[i])
-        end
-
-        bytes[offset] = (v >> 8) & 0xFF
-        bytes[offset+1] = (v  & 0xFF)
+        ipBytes[offset] = (v >> 8) & 0xFF
+        ipBytes[offset+1] = (v  & 0xFF)
         offset = offset + 2
-
-        ::continue::
-        i = i + 1
     end
 
-    return string.char(table.unpack(bytes))
+    return string.char(table.unpack(ipBytes))
 end
 
 function xdb.parse_ip(ip_str)
