@@ -430,17 +430,17 @@ local function _parse_ipv6_addr(v6_str)
         return nil, "invalid ipv6 address with multi double colon detected"
     end
 
-    local ps = {}
+    local ps
     if ds_ct == 1 then
         ps = split(v6_str, ':')
         if #ps ~= 8 then
-            return ipBytes, string.format("invalid ipv6 address with ps ~= 8: %s", v6_str)
+            return nil, string.format("invalid ipv6 address with ps ~= 8: %s", v6_str)
         end
     else
         local ps1 = split(ds_ps[1], ':')
         local ps2 = split(ds_ps[2], ':')
         if #ps1 + #ps2 > 8 then
-            return ipBytes, string.format("invalid ipv6 address with ps > 8: %s", v6_str)
+            return nil, string.format("invalid ipv6 address with ps > 8: %s", v6_str)
         end
 
         -- left
@@ -451,7 +451,7 @@ local function _parse_ipv6_addr(v6_str)
 
         -- padding
         for _ = 1, 8 - #ps1 - #ps2 do
-            table.insert(ps, '0')
+            table.insert(ps, '')
         end
 
         -- right
@@ -461,20 +461,19 @@ local function _parse_ipv6_addr(v6_str)
     end
 
     -- check the parts
-    local i, v, offset = 1, 0, 1
-    local ipBytes = {
+    local offset, ipBytes = 1, {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     }
     for i = 1, #ps do
         -- trim the part
         local s = ps[i]:match("^%s*(.-)%s*$")
-        
         -- empty part checking
         if string.len(s) == 0 then
-            v = 0
+            ipBytes[offset] = 0
+            ipBytes[offset+1] = 0
         else
-            v = tonumber(s, 16);
+            local v = tonumber(s, 16);
             if v == nil then
                 return ipBytes, string.format("invalid ipv6 part `%s`, a valid hex number expected", ps[i])
             end
@@ -482,10 +481,11 @@ local function _parse_ipv6_addr(v6_str)
             if v < 0 or v > 0xFFFF then
                 return ipBytes, string.format("invalid ipv6 part `%s` should >= 0 and <= 65534", ps[i])
             end
+
+            ipBytes[offset] = (v >> 8) & 0xFF
+            ipBytes[offset+1] = (v  & 0xFF)
         end
 
-        ipBytes[offset] = (v >> 8) & 0xFF
-        ipBytes[offset+1] = (v  & 0xFF)
         offset = offset + 2
     end
 
