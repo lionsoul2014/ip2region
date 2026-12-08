@@ -430,7 +430,7 @@ local function _parse_ipv6_addr(v6_str)
         return nil, "invalid ipv6 address with multi double colon detected"
     end
 
-    local ps = nil
+    local ps
     if ds_ct == 1 then
         ps = split(v6_str, ':')
         if #ps ~= 8 then
