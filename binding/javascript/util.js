@@ -101,7 +101,7 @@ function _parse_ipv6_addr(v6String) {
         // zero padding
         const paddingNum = 8 - ps0.length - ps1.length;
         for (var i = 0; i < paddingNum; i++) {
-            ps.push('0');
+            ps.push('');
         }
 
         // right parts
@@ -116,7 +116,8 @@ function _parse_ipv6_addr(v6String) {
 
         // empty string
         if (s.length == 0) {
-            ipBytes.writeUint16BE(0x00, offset);
+            ipBytes[offset] = 0;
+            ipBytes[offset+1] = 0;
             offset += 2;
             continue;
         }
