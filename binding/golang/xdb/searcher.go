@@ -170,14 +170,27 @@ func (s *Searcher) Search(ip any) (string, error) {
 	var bytes, dBytes = len(ipBytes), len(ipBytes) << 1
 	var segIndexSize = uint32(s.version.SegmentIndexSize)
 	var dataLen, dataPtr = 0, uint32(0)
-	var buff = make([]byte, segIndexSize)
+	var buff []byte
+	if s.contentBuff == nil {
+		buff = make([]byte, segIndexSize)
+	}
 	var l, h = 0, int((ePtr - sPtr) / segIndexSize)
 	for l <= h {
 		m := (l + h) >> 1
 		p := sPtr + uint32(m)*segIndexSize
-		err := s.read(int64(p), buff)
-		if err != nil {
-			return "", fmt.Errorf("read segment index at %d: %w", p, err)
+		if s.contentBuff != nil {
+			// read the segment index in the content buffer without a copy
+			err = s.checkContentRead(int64(p), int(segIndexSize))
+			if err != nil {
+				return "", fmt.Errorf("read segment index at %d: %w", p, err)
+			}
+
+			buff = s.contentBuff[p : p+segIndexSize]
+		} else {
+			err = s.read(int64(p), buff)
+			if err != nil {
+				return "", fmt.Errorf("read segment index at %d: %w", p, err)
+			}
 		}
 
 		// decode the data step by step to reduce the unnecessary operations
