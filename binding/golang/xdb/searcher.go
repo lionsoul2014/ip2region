@@ -18,6 +18,7 @@ import (
 	"os"
 )
 
+type readFunc func(int64, []byte, int) ([]byte, error)
 type Searcher struct {
 	version  *Version
 	dbReader io.ReadSeekCloser
@@ -76,7 +77,7 @@ func NewWithReader(version *Version, dbReader io.ReadSeekCloser, vIndex []byte, 
 		}
 	}
 
-	// content buff first
+	// init the searcher
 	if cBuff != nil {
 		return &Searcher{
 			version:     version,
@@ -150,7 +151,7 @@ func (s *Searcher) Search(ip any) (string, error) {
 	} else {
 		// read the vector index block
 		var buff = make([]byte, VectorIndexSize)
-		err := s.read(int64(HeaderInfoLength+idx), buff)
+		_, err := s.readFromHandle(int64(HeaderInfoLength+idx), buff, len(buff))
 		if err != nil {
 			return "", fmt.Errorf("read vector index block at %d: %w", HeaderInfoLength+idx, err)
 		}
@@ -166,31 +167,29 @@ func (s *Searcher) Search(ip any) (string, error) {
 		return "", nil
 	}
 
+	// define the reader
+	var readData readFunc
+	var readBuff []byte
+	var segIndexSize = s.version.SegmentIndexSize
+	if s.contentBuff != nil {
+		readData = s.readFromBuffer
+	} else {
+		readData = s.readFromHandle
+		readBuff = make([]byte, segIndexSize)
+	}
+
 	// binary search the segment index to get the region
 	var bytes, dBytes = len(ipBytes), len(ipBytes) << 1
-	var segIndexSize = uint32(s.version.SegmentIndexSize)
 	var dataLen, dataPtr = 0, uint32(0)
-	var buff []byte
-	if s.contentBuff == nil {
-		buff = make([]byte, segIndexSize)
-	}
-	var l, h = 0, int((ePtr - sPtr) / segIndexSize)
+	var l, h = 0, int((ePtr - sPtr) / uint32(segIndexSize))
 	for l <= h {
 		m := (l + h) >> 1
-		p := sPtr + uint32(m)*segIndexSize
-		if s.contentBuff != nil {
-			// read the segment index in the content buffer without a copy
-			err = s.checkContentRead(int64(p), int(segIndexSize))
-			if err != nil {
-				return "", fmt.Errorf("read segment index at %d: %w", p, err)
-			}
+		p := sPtr + uint32(m*segIndexSize)
 
-			buff = s.contentBuff[p : p+segIndexSize]
-		} else {
-			err = s.read(int64(p), buff)
-			if err != nil {
-				return "", fmt.Errorf("read segment index at %d: %w", p, err)
-			}
+		// read the data
+		buff, err := readData(int64(p), readBuff, segIndexSize)
+		if err != nil {
+			return "", fmt.Errorf("read segment index at %d: %w", p, err)
 		}
 
 		// decode the data step by step to reduce the unnecessary operations
@@ -211,79 +210,54 @@ func (s *Searcher) Search(ip any) (string, error) {
 	}
 
 	// load and return the region data
-	if s.contentBuff != nil {
-		// convert the region in the content buffer to a string without a temporary copy
-		err = s.checkContentRead(int64(dataPtr), dataLen)
-		if err != nil {
-			return "", fmt.Errorf("read region at %d: %w", dataPtr, err)
-		}
-
-		return string(s.contentBuff[dataPtr : int(dataPtr)+dataLen]), nil
+	var regionBuff []byte
+	if s.contentBuff == nil {
+		regionBuff = make([]byte, dataLen)
 	}
 
-	var regionBuff = make([]byte, dataLen)
-	err = s.read(int64(dataPtr), regionBuff)
+	buff, err := readData(int64(dataPtr), regionBuff, dataLen)
 	if err != nil {
 		return "", fmt.Errorf("read region at %d: %w", dataPtr, err)
 	}
 
-	return string(regionBuff), nil
+	return string(buff), nil
 }
 
-// checkContentRead checks that length bytes at offset are inside the content buffer.
-// It returns the same errors as read.
-func (s *Searcher) checkContentRead(offset int64, length int) error {
+// Read from content buffer without copy
+func (s *Searcher) readFromBuffer(offset int64, _ []byte, bytes int) ([]byte, error) {
 	if offset < HeaderInfoLength {
-		return fmt.Errorf("invalid reader offset(%d) < %d", offset, HeaderInfoLength)
+		return nil, fmt.Errorf("invalid reader offset(%d) < %d", offset, HeaderInfoLength)
 	}
 
 	// offset + length should less than the xdb buffer length.
-	var idx = int(offset) + length
+	var idx = int(offset) + bytes
 	if idx > len(s.contentBuff) {
-		return fmt.Errorf("heap-buffer-overflow with offset(%d) > buffer length(%d)", idx, len(s.contentBuff))
+		return nil, fmt.Errorf("heap-buffer-overflow with offset > buffer length(%d)", len(s.contentBuff))
 	}
 
-	return nil
+	return s.contentBuff[int(offset):idx], nil
 }
 
-// do the data read operation based on the setting.
-// content buffer first or will read from the file.
-// this operation will invoke the Seek for file based read.
-func (s *Searcher) read(offset int64, buff []byte) error {
-	// reader from content buffer
-	if s.contentBuff != nil {
-		if err := s.checkContentRead(offset, len(buff)); err != nil {
-			return err
-		}
-
-		cLen := copy(buff, s.contentBuff[offset:])
-		if cLen != len(buff) {
-			return fmt.Errorf("incomplete read: readed bytes should be %d", len(buff))
-		}
-
-		return nil
-	}
-
-	// check the offset
+// Read from file handle to specified buffer
+func (s *Searcher) readFromHandle(offset int64, buff []byte, _ int) ([]byte, error) {
 	if offset < HeaderInfoLength {
-		return fmt.Errorf("invalid reader offset(%d) < %d", offset, HeaderInfoLength)
+		return nil, fmt.Errorf("invalid reader offset(%d) < %d", offset, HeaderInfoLength)
 	}
 
-	// read from file
 	_, err := s.dbReader.Seek(offset, 0)
 	if err != nil {
-		return fmt.Errorf("seek to %d: %w", offset, err)
+		return nil, fmt.Errorf("seek to %d: %w", offset, err)
 	}
 
 	s.ioCount++
 	rLen, err := s.dbReader.Read(buff)
 	if err != nil {
-		return fmt.Errorf("handle read: %w", err)
+		return nil, fmt.Errorf("handle read: %w", err)
 	}
 
 	if rLen != len(buff) {
-		return fmt.Errorf("incomplete read: readed bytes should be %d", len(buff))
+		return nil, fmt.Errorf("incomplete read: readed bytes should be %d", len(buff))
 	}
 
-	return nil
+	return buff, nil
 }
