@@ -179879,7 +179879,9 @@
 89.114.122.0|89.114.127.255|Portugal|Porto|Vila Nova de Gaia|Vodafone Portugal|PT
 89.114.128.0|89.115.254.191|Portugal|Lisbon|0|Vodafone Portugal|PT
 89.115.254.192|89.115.255.255|Portugal|Lisbon|Lisbon|Vodafone Portugal|PT
-89.116.0.0|89.117.255.255|United States|New York|0|0|US
+89.116.0.0|89.117.232.255|United States|New York|0|0|US
+89.117.233.0|89.117.233.255|Turkey|Istanbul|Istanbul|PacketHub Turkey|TR
+89.117.234.0|89.117.255.255|United States|New York|0|0|US
 89.118.0.0|89.118.15.255|Italy|Lombardy|Milan|0|IT
 89.118.16.0|89.119.255.255|Italy|Lombardy|0|0|IT
 89.120.0.0|89.123.255.255|Romania|București|0|0|RO

@@ -114967,7 +114967,7 @@
 240e:380::|240e:387:ffff:ffff:ffff:ffff:ffff:ffff|中国|湖南省|0|电信|CN
 240e:388::|240e:388:77ff:ffff:ffff:ffff:ffff:ffff|中国|北京市|北京市|电信|CN
 240e:388:7800::|240e:388:78ff:ffff:ffff:ffff:ffff:ffff|中国|上海市|上海市|电信|CN
-240e:388:7900::|240e:397:8ff:ffff:ffff:ffff:ffff:ffff|中国|北京市|北京市|电信|CN
+240e:388:7900::|240e:397:8ff:ffff:ffff:ffff:ffff:ffff|中国|上海市|上海市|电信|CN
 240e:397:900::|240e:397:bff:ffff:ffff:ffff:ffff:ffff|中国|浙江省|0|电信|CN
 240e:397:c00::|240e:397:ffff:ffff:ffff:ffff:ffff:ffff|中国|北京市|北京市|电信|CN
 240e:398::|240e:39f:ffff:ffff:ffff:ffff:ffff:ffff|中国|四川省|0|电信|CN
