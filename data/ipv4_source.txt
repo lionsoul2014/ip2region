@@ -21782,7 +21782,11 @@
 13.130.24.0|13.130.255.255|United States|Virginia|Ashburn|Amazon|US
 13.131.0.0|13.133.255.255|United States|Pennsylvania|Philadelphia|0|US
 13.134.0.0|13.135.255.255|United Kingdom|London|City of London|Amazon|GB
-13.136.0.0|13.143.255.255|United States|Pennsylvania|Philadelphia|0|US
+13.136.0.0|13.141.13.255|United States|Pennsylvania|Philadelphia|0|US
+13.141.14.0|13.141.15.255|Germany|Hesse|Frankfurt am Main|Panstar Cloud Limited|DE
+13.141.16.0|13.141.41.255|United States|Pennsylvania|Philadelphia|0|US
+13.141.42.0|13.141.43.255|Germany|Hesse|Frankfurt am Main|Panstar Cloud Limited|DE
+13.141.44.0|13.143.255.255|United States|Pennsylvania|Philadelphia|0|US
 13.144.0.0|13.144.15.255|Singapore|Singapore|Singapore|Amazon|SG
 13.144.16.0|13.144.31.255|Philippines|National Capital Region|Manila|Amazon|PH
 13.144.32.0|13.144.79.255|Singapore|Singapore|Singapore|Amazon|SG
@@ -47494,7 +47498,13 @@
 38.143.224.0|38.143.224.255|United States|Colorado|Englewood|Cogent Communications|US
 38.143.225.0|38.163.127.255|United States|Colorado|0|Cogent Communications|US
 38.163.128.0|38.163.159.255|United States|Washington, D.C.|Washington, D.C.|Cogent Communications|US
-38.163.160.0|38.255.255.255|United States|Washington, D.C.|0|Cogent Communications|US
+38.163.160.0|38.189.45.255|United States|Washington, D.C.|0|Cogent Communications|US
+38.189.46.0|38.189.47.255|United States|California|Los Angeles|Panstar Cloud Limited|US
+38.189.48.0|38.189.53.255|United States|Washington, D.C.|0|Cogent Communications|US
+38.189.54.0|38.189.55.255|United States|California|Los Angeles|Panstar Cloud Limited|US
+38.189.56.0|38.244.4.255|United States|Washington, D.C.|0|Cogent Communications|US
+38.244.5.0|38.244.5.255|United States|California|Los Angeles|Panstar Cloud Limited|US
+38.244.6.0|38.255.255.255|United States|Washington, D.C.|0|Cogent Communications|US
 39.0.0.0|39.0.0.255|中国|福建省|福州市|中国电信|CN
 39.0.1.0|39.0.1.255|Australia|Queensland|0|0|AU
 39.0.2.0|39.0.7.255|中国|福建省|福州市|中国电信|CN
@@ -87384,7 +87394,9 @@
 62.143.131.0|62.143.131.255|Germany|Hesse|Frankfurt am Main|Vodafone GmbH|DE
 62.143.132.0|62.143.135.255|Germany|North Rhine-Westphalia|Hagen|Vodafone GmbH|DE
 62.143.136.0|62.143.255.255|Germany|North Rhine-Westphalia|0|Vodafone GmbH|DE
-62.144.0.0|62.145.31.255|Germany|Hesse|0|0|DE
+62.144.0.0|62.144.59.255|Germany|Hesse|0|0|DE
+62.144.60.0|62.144.60.255|Japan|Tokyo|Tokyo|Panstar Cloud Limited|JP
+62.144.61.0|62.145.31.255|Germany|Hesse|0|0|DE
 62.145.32.0|62.145.63.255|Netherlands|Utrecht|Utrecht|0|NL
 62.145.64.0|62.145.127.255|United Kingdom|England|0|0|GB
 62.145.128.0|62.145.131.255|Iceland|Capital Region|0|Vodafone Iceland|IS
@@ -172892,7 +172904,9 @@
 86.51.0.0|86.51.255.255|Saudi Arabia|Mecca Region|0|0|SA
 86.52.0.0|86.52.207.255|Denmark|Central Jutland|0|0|DK
 86.52.208.0|86.52.255.255|Denmark|South Denmark|Odense|0|DK
-86.53.0.0|86.54.255.255|United Kingdom|England|0|0|GB
+86.53.0.0|86.53.182.255|United Kingdom|England|0|0|GB
+86.53.183.0|86.53.183.255|United Kingdom|England|London|Panstar Cloud Limited|GB
+86.53.184.0|86.54.255.255|United Kingdom|England|0|0|GB
 86.55.0.0|86.55.255.255|Iran|Tehran|0|0|IR
 86.56.0.0|86.56.127.255|Germany|Saxony-Anhalt|Halle (Saale)|0|DE
 86.56.128.0|86.56.255.255|Austria|Upper Austria|0|0|AT
@@ -174775,7 +174789,9 @@
 87.78.0.0|87.79.255.255|Germany|North Rhine-Westphalia|Köln|0|DE
 87.80.0.0|87.80.63.255|United Kingdom|England|London|0|GB
 87.80.64.0|87.86.77.197|United Kingdom|England|0|0|GB
-87.86.77.198|87.87.255.255|United Kingdom|England|London|0|GB
+87.86.77.198|87.86.93.255|United Kingdom|England|London|0|GB
+87.86.94.0|87.86.94.255|United Kingdom|England|London|Panstar Cloud Limited|GB
+87.86.95.0|87.87.255.255|United Kingdom|England|London|0|GB
 87.88.0.0|87.91.255.255|France|Rhône-Alpes|0|0|FR
 87.92.0.0|87.95.255.255|Finland|Uusimaa|0|0|FI
 87.96.0.0|87.96.127.255|Poland|Mazovia|0|Orange Polska Spolka Akcyjna|PL
@@ -305338,7 +305354,9 @@
 133.131.0.0|133.132.255.255|Japan|Tokyo|0|Nippon Telegraph and Telephone East Corporation|JP
 133.133.0.0|133.144.255.255|Japan|Tokyo|0|0|JP
 133.145.0.0|133.152.255.255|Japan|Tokyo|Asagaya-minami|0|JP
-133.153.0.0|133.159.255.255|Japan|Tokushima|0|0|JP
+133.153.0.0|133.157.137.255|Japan|Tokushima|0|0|JP
+133.157.138.0|133.157.138.255|Japan|Tokyo|Tokyo|Panstar Cloud Limited|JP
+133.157.139.0|133.159.255.255|Japan|Tokushima|0|0|JP
 133.160.0.0|133.162.255.255|Japan|Tokyo|0|0|JP
 133.163.0.0|133.163.31.255|Japan|Tokyo|Tokyo|FUJITSU LIMITED|JP
 133.163.32.0|133.163.63.255|Japan|Hokkaido|Sapporo|FUJITSU LIMITED|JP
@@ -312664,7 +312682,9 @@
 144.223.255.0|144.224.31.255|United States|Washington, D.C.|Washington, D.C.|Cogent Communications|US
 144.224.32.0|144.225.32.255|United States|Virginia|0|Cogent Communications|US
 144.225.33.0|144.225.33.255|United States|California|Los Angeles|FAST NETWORK LIMITED|US
-144.225.34.0|144.227.255.255|United States|Virginia|0|Cogent Communications|US
+144.225.34.0|144.225.253.255|United States|Virginia|0|Cogent Communications|US
+144.225.254.0|144.225.255.255|United States|California|Los Angeles|Panstar Cloud Limited|US
+144.226.0.0|144.227.255.255|United States|Virginia|0|Cogent Communications|US
 144.228.0.0|144.228.15.255|United States|Washington, D.C.|Washington, D.C.|Cogent Communications|US
 144.228.16.0|144.228.31.255|United States|Virginia|Ashburn|Cogent Communications|US
 144.228.32.0|144.228.39.255|United States|Washington, D.C.|Washington, D.C.|Cogent Communications|US
@@ -319709,7 +319729,9 @@
 154.9.66.0|154.9.71.255|United States|Washington, D.C.|Washington, D.C.|Cogent Communications|US
 154.9.72.0|154.9.79.255|United States|Texas|Dallas|Sudjam, LLC|US
 154.9.80.0|154.9.95.255|United States|Washington, D.C.|Washington, D.C.|Cogent Communications|US
-154.9.96.0|154.9.255.255|Germany|Hesse|Frankfurt am Main|M247 Europe SRL|DE
+154.9.96.0|154.9.245.255|Germany|Hesse|Frankfurt am Main|M247 Europe SRL|DE
+154.9.246.0|154.9.247.255|United States|California|Los Angeles|Panstar Cloud Limited|US
+154.9.248.0|154.9.255.255|Germany|Hesse|Frankfurt am Main|M247 Europe SRL|DE
 154.10.0.0|154.10.9.255|South Korea|Gyeonggi-do|Kwangmyong|0|KR
 154.10.10.0|154.10.255.255|South Korea|Gyeonggi-do|0|0|KR
 154.11.0.0|154.11.255.255|Canada|British Columbia|0|TELUS Communications Inc.|CA
@@ -320123,7 +320145,9 @@
 154.21.100.0|154.21.105.255|United States|California|Pasadena|Cogent Communications|US
 154.21.106.0|154.21.107.255|United States|Georgia|Atlanta|Cogent Communications|US
 154.21.108.0|154.21.191.255|United States|New York|New York City|Cogent Communications|US
-154.21.192.0|154.21.233.255|United States|California|Los Angeles|Cogent Communications|US
+154.21.192.0|154.21.204.255|United States|California|Los Angeles|Cogent Communications|US
+154.21.205.0|154.21.205.255|United States|California|Los Angeles|Panstar Cloud Limited|US
+154.21.206.0|154.21.233.255|United States|California|Los Angeles|Cogent Communications|US
 154.21.234.0|154.21.238.255|United States|Washington, D.C.|Washington, D.C.|Cogent Communications|US
 154.21.239.0|154.21.243.255|United States|California|Los Angeles|Solid Systems LLC|US
 154.21.244.0|154.21.247.255|United States|Washington, D.C.|Washington, D.C.|Cogent Communications|US
@@ -325483,7 +325507,9 @@
 162.2.0.0|162.2.255.255|United States|California|West Sacramento|0|US
 162.3.0.0|162.3.255.255|United States|Michigan|Livonia|0|US
 162.4.0.0|162.4.191.255|Australia|New South Wales|0|0|AU
-162.4.192.0|162.4.223.255|Australia|New South Wales|Sydney|0|AU
+162.4.192.0|162.4.193.255|Australia|New South Wales|Sydney|0|AU
+162.4.194.0|162.4.195.255|Japan|Tokyo|Tokyo|Panstar Cloud Limited|JP
+162.4.196.0|162.4.223.255|Australia|New South Wales|Sydney|0|AU
 162.4.224.0|162.4.255.255|Australia|New South Wales|0|0|AU
 162.5.0.0|162.5.255.255|United States|Washington|Frederickson|0|US
 162.6.0.0|162.6.255.255|United States|Virginia|Falls Church|0|US
@@ -380341,7 +380367,11 @@
 189.1.0.0|189.15.255.255|Brazil|Pernambuco|0|0|BR
 189.16.0.0|189.17.255.255|Brazil|Paraná|0|CLARO S.A.|BR
 189.18.0.0|189.20.255.255|Brazil|São Paulo|São Paulo|TELEFÔNICA BRASIL S.A|BR
-189.21.0.0|189.25.255.255|Brazil|Rio de Janeiro|0|0|BR
+189.21.0.0|189.24.72.255|Brazil|Rio de Janeiro|0|0|BR
+189.24.73.0|189.24.73.255|中国|香港|香港岛|潘星云|CN
+189.24.74.0|189.24.75.255|Brazil|Rio de Janeiro|0|0|BR
+189.24.76.0|189.24.76.255|中国|香港|香港岛|潘星云|CN
+189.24.77.0|189.25.255.255|Brazil|Rio de Janeiro|0|0|BR
 189.26.0.0|189.26.76.255|Brazil|Paraná|Curitiba|TELEFÔNICA BRASIL S.A|BR
 189.26.77.0|189.26.175.255|Brazil|Paraná|Maringá|TELEFÔNICA BRASIL S.A|BR
 189.26.176.0|189.26.191.255|Brazil|Santa Catarina|Blumenau|TELEFÔNICA BRASIL S.A|BR
@@ -385710,7 +385740,9 @@
 192.82.157.0|192.82.158.255|Austria|Styria|0|0|AT
 192.82.159.0|192.82.160.255|United States|California|Santa Barbara|0|US
 192.82.161.0|192.82.161.255|Australia|New South Wales|Newcastle|0|AU
-192.82.162.0|192.82.208.255|United States|Texas|Spring|0|US
+192.82.162.0|192.82.187.255|United States|Texas|Spring|0|US
+192.82.188.0|192.82.191.255|United States|California|Los Angeles|Panstar Cloud Limited|US
+192.82.192.0|192.82.208.255|United States|Texas|Spring|0|US
 192.82.209.0|192.82.209.255|United States|Washington, D.C.|Washington, D.C.|0|US
 192.82.210.0|192.82.210.255|United States|Illinois|Chicago|0|US
 192.82.211.0|192.82.211.255|United States|New York|New York City|0|US
@@ -392425,7 +392457,9 @@
 192.219.253.0|192.219.253.255|Canada|Ontario|Ottawa|Bell Canada|CA
 192.219.254.0|192.219.254.255|Canada|Quebec|Montréal|0|CA
 192.219.255.0|192.219.255.255|United States|Maine|Bangor|0|US
-192.220.0.0|192.220.255.127|United States|Colorado|Englewood|NTT America, Inc.|US
+192.220.0.0|192.220.2.255|United States|Colorado|Englewood|NTT America, Inc.|US
+192.220.3.0|192.220.3.255|United States|California|Los Angeles|Panstar Cloud Limited|US
+192.220.4.0|192.220.255.127|United States|Colorado|Englewood|NTT America, Inc.|US
 192.220.255.128|192.220.255.255|United States|Colorado|0|NTT America, Inc.|US
 192.221.0.0|192.221.124.255|United States|Louisiana|0|Level 3 Parent, LLC|US
 192.221.125.0|192.221.127.255|United States|Louisiana|Monroe|Level 3 Parent, LLC|US
@@ -399168,7 +399202,8 @@
 193.169.53.0|193.169.53.255|Russia|Omsk Oblast|Poltavka|0|RU
 193.169.54.0|193.169.55.255|Germany|Hesse|Frankfurt am Main|0|DE
 193.169.56.0|193.169.57.255|Italy|Lombardy|Milan|0|IT
-193.169.58.0|193.169.59.255|Italy|Lombardy|0|0|IT
+193.169.58.0|193.169.58.255|Italy|Lombardy|0|0|IT
+193.169.59.0|193.169.59.255|France|Ile-de-France|Paris|Panstar Cloud Limited|FR
 193.169.60.0|193.169.61.255|Russia|Kuzbass|Myski|0|RU
 193.169.62.0|193.169.63.255|Russia|Leningradskaya Oblast'|Kirovsk|0|RU
 193.169.64.0|193.169.65.255|France|Île-de-France|0|0|FR
@@ -409775,7 +409810,9 @@
 195.58.96.0|195.58.111.255|Sweden|Stockholm|0|Telenor Sverige AB|SE
 195.58.112.0|195.58.119.255|Sweden|Vaestra Goetaland|Goeteborg|Telenor Sverige AB|SE
 195.58.120.0|195.58.127.255|Sweden|Vaestra Goetaland|0|Telenor Sverige AB|SE
-195.58.128.0|195.58.159.255|United Kingdom|England|0|0|GB
+195.58.128.0|195.58.143.255|United Kingdom|England|0|0|GB
+195.58.144.0|195.58.144.255|中国|香港|香港岛|潘星云|CN
+195.58.145.0|195.58.159.255|United Kingdom|England|0|0|GB
 195.58.160.0|195.58.191.255|Austria|Vienna|0|T-Mobile|AT
 195.58.192.0|195.58.223.255|United Kingdom|England|0|0|GB
 195.58.224.0|195.58.255.255|Ukraine|Donetsk|0|0|UA
@@ -485698,7 +485735,9 @@
 212.188.96.0|212.188.111.255|Russia|St.-Petersburg|Saint Petersburg|MTS PJSC|RU
 212.188.112.0|212.188.127.255|Russia|St.-Petersburg|0|MTS PJSC|RU
 212.188.128.0|212.188.255.255|United Kingdom|England|0|0|GB
-212.189.0.0|212.189.127.255|Netherlands|Flevoland|0|0|NL
+212.189.0.0|212.189.22.255|Netherlands|Flevoland|0|0|NL
+212.189.23.0|212.189.23.255|United States|California|Los Angeles|Panstar Cloud Limited|US
+212.189.24.0|212.189.127.255|Netherlands|Flevoland|0|0|NL
 212.189.128.0|212.189.151.255|Italy|Campania|Naples|0|IT
 212.189.152.0|212.189.159.255|Italy|Tuscany|Pisa|0|IT
 212.189.160.0|212.189.255.255|Italy|Tuscany|0|0|IT
@@ -492166,7 +492205,11 @@
 216.120.224.0|216.120.255.255|United States|New York|New York City|0|US
 216.121.0.0|216.121.127.255|United States|New Jersey|Jersey City|0|US
 216.121.128.0|216.121.255.255|Canada|Ontario|Hamilton|0|CA
-216.122.0.0|216.122.255.255|United States|Arizona|Williams|0|US
+216.122.0.0|216.122.119.255|United States|Arizona|Williams|0|US
+216.122.120.0|216.122.120.255|Japan|Tokyo|Tokyo|Panstar Cloud Limited|JP
+216.122.121.0|216.122.121.255|United States|Arizona|Williams|0|US
+216.122.122.0|216.122.122.255|Japan|Tokyo|Tokyo|Panstar Cloud Limited|JP
+216.122.123.0|216.122.255.255|United States|Arizona|Williams|0|US
 216.123.0.0|216.123.184.255|United States|New York|0|0|US
 216.123.185.0|216.123.191.255|United States|New York|Buffalo|0|US
 216.123.192.0|216.123.198.255|Canada|Alberta|Edson|TELUS Communications Inc.|CA
@@ -493654,7 +493697,9 @@
 216.195.64.0|216.195.95.255|United States|Kentucky|Newport|0|US
 216.195.96.0|216.195.127.255|United States|Texas|Fort Worth|0|US
 216.195.128.0|216.195.191.255|United States|Maine|Saco|0|US
-216.195.192.0|216.195.198.255|United States|Massachusetts|0|EarthLink|US
+216.195.192.0|216.195.194.255|United States|Massachusetts|0|EarthLink|US
+216.195.195.0|216.195.196.255|Singapore|Singapore|Singapore|Panstar Cloud Limited|SG
+216.195.197.0|216.195.198.255|United States|Massachusetts|0|EarthLink|US
 216.195.199.0|216.195.199.255|United States|Arkansas|Little Rock|EarthLink|US
 216.195.200.0|216.195.200.255|United States|New Hampshire|Hooksett|EarthLink|US
 216.195.201.0|216.195.201.255|United States|Massachusetts|Salem|EarthLink|US
@@ -494786,7 +494831,9 @@
 216.235.200.0|216.235.207.255|United States|South Carolina|Charleston|Level 3 Parent, LLC|US
 216.235.208.0|216.235.223.255|United States|Washington|Seattle|0|US
 216.235.224.0|216.235.239.255|United States|Virginia|Farmville|0|US
-216.235.240.0|216.235.255.255|United States|Massachusetts|Marlborough|EarthLink|US
+216.235.240.0|216.235.247.255|United States|Massachusetts|Marlborough|EarthLink|US
+216.235.248.0|216.235.249.255|中国|香港|香港岛|潘星云|CN
+216.235.250.0|216.235.255.255|United States|Massachusetts|Marlborough|EarthLink|US
 216.236.0.0|216.236.31.255|United States|Arkansas|Little Rock|EarthLink|US
 216.236.32.0|216.236.40.255|United States|Arkansas|0|EarthLink|US
 216.236.41.0|216.236.46.255|United States|Arkansas|Little Rock|EarthLink|US
@@ -498161,7 +498208,9 @@
 217.200.0.0|217.203.255.255|Italy|Lazio|0|Telecom Italia S.p.A.|IT
 217.204.0.0|217.207.255.255|United Kingdom|England|0|0|GB
 217.208.0.0|217.215.255.255|Sweden|Skåne|0|Telia Company AB|SE
-217.216.0.0|217.217.255.255|中国|香港特别行政区|0|0|CN
+217.216.0.0|217.216.243.255|中国|香港特别行政区|0|0|CN
+217.216.244.0|217.216.244.255|Japan|Tokyo|Tokyo|Panstar Cloud Limited|JP
+217.216.245.0|217.217.255.255|中国|香港特别行政区|0|0|CN
 217.218.0.0|217.219.255.255|Iran|Tehran|0|0|IR
 217.220.0.0|217.223.245.255|Italy|Lombardy|0|0|IT
 217.223.246.0|217.223.246.255|Italy|Lazio|Rome|0|IT
