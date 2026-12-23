@@ -247,6 +247,9 @@ func IterateSegmentsFull(reader io.Reader, sep string, autoMerge bool, before fu
 		// reset the last
 		last = seg
 	}
+	if err := scanner.Err(); err != nil {
+		return totalCount, mergeCount, err
+	}
 
 	// process the last segment
 	if last != nil {
