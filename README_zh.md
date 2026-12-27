@@ -60,6 +60,7 @@ API 介绍，使用文档和测试程序请参考对应 `searcher` 查询客户�
 | [ip2region-ts](https://github.com/Steven-Qiang/ts-ip2region2)   | node.js addon 管理客户端|
 | [ruby-ip2region](https://github.com/jicheng1014/ruby-ip2region) | ruby xdb 查询客户端实现 |
 | [Ip2regionTool](https://github.com/orestonce/Ip2regionTool)     | ip2region 数据转换工具  |
+| [ip2region.wasm](https://github.com/Alice39s/ip2region.wasm)    | WebAssembly / TypeScript IPv4 与 IPv6 客户端，支持 Node.js、Deno、Bun、边缘运行时及浏览器纯本地查询（约 7 KB gzip、零依赖，较官方 ip2region.js 快 9.9×–32.6×，甚至也快过官方 Golang 实现） |
 
 
 # `xdb` 生成
