@@ -108,6 +108,47 @@ function testAttributes() {
     printf("IPv6 Object: %s\n", IPv6::default());
 }
 
+function testVersionFromNameAndFileErrors() {
+    foreach (["v4", "V4", "ipv4", "IPv4", "IPV4"] as $name) {
+        $v = Util::versionFromName($name);
+        if ($v->id !== \ip2region\xdb\IPv4VersionNo) {
+            throw new Exception("expected IPv4 for `{$name}`, got {$v}");
+        }
+    }
+
+    foreach (["v6", "V6", "ipv6", "IPv6", "IPV6"] as $name) {
+        $v = Util::versionFromName($name);
+        if ($v->id !== \ip2region\xdb\IPv6VersionNo) {
+            throw new Exception("expected IPv6 for `{$name}`, got {$v}");
+        }
+    }
+
+    $missing = sys_get_temp_dir() . '/ip2region-missing-' . getmypid() . '.xdb';
+    set_error_handler(static function (): bool {
+        return true;
+    });
+    try {
+        $err = Util::verifyFromFile($missing);
+        if ($err === null || $err === '') {
+            throw new Exception("expected non-empty error from verifyFromFile for missing file");
+        }
+
+        $caught = null;
+        try {
+            Searcher::newWithFileOnly(IPv4::default(), $missing);
+        } catch (Exception $e) {
+            $caught = $e;
+        }
+        if ($caught === null || strpos($caught->getMessage(), $missing) === false) {
+            throw new Exception("expected Exception containing missing path, got " . var_export($caught, true));
+        }
+    } finally {
+        restore_error_handler();
+    }
+
+    printf("versionFromName and missing-file checks passed\n");
+}
+
 
 if (!function_exists($func_name)) {
     throw new Exception("function {$func_name} not found");
