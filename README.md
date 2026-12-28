@@ -61,6 +61,7 @@ The following toolchain implementations are contributed by community developers 
 | [ip2region-ts](https://github.com/Steven-Qiang/ts-ip2region2)   | node.js addon management client      |
 | [ruby-ip2region](https://github.com/jicheng1014/ruby-ip2region) | ruby xdb query client implementation |
 | [Ip2regionTool](https://github.com/orestonce/Ip2regionTool)     | ip2region data conversion tool       |
+| [ip2region.wasm](https://github.com/Alice39s/ip2region.wasm)    | WebAssembly / TypeScript IPv4 & IPv6 client for Node.js, Deno, Bun, edge runtimes and browsers (~7 KB gzipped, zero deps, 9.9x–32.6x faster than ip2region.js, even faster than official Golang) |
 
 
 # `xdb` Generation
