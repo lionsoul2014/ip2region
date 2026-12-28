@@ -29,6 +29,10 @@ run = ["php", "xdb/util_test.php", "testIPCompare"]
 name = "Run testAttributes"
 run = ["php", "xdb/util_test.php", "testAttributes"]
 
+[[test]]
+name = "Run testVersionFromNameAndFileErrors"
+run = ["php", "xdb/util_test.php", "testVersionFromNameAndFileErrors"]
+
 [[accept]]
 name = "Bench the IPv4 xdb against its source"
 run = ["php", "bench_test.php", "--db=../../data/ip2region_v4.xdb", "--src=../../data/ipv4_source.txt"]

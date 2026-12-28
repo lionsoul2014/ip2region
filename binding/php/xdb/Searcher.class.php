@@ -69,9 +69,9 @@ class Util {
     // version parse
     public static function versionFromName($ver_name) {
         $name = strtoupper($ver_name);
-        if ($name == "V4" || $name == "IPv4") {
+        if ($name == "V4" || $name == "IPV4") {
             return IPv4::default();
-        } else if ($name == "V6" || $name == "IPv6") {
+        } else if ($name == "V6" || $name == "IPV6") {
             return IPv6::default();
         } else {
             throw new Exception("invalid verstion name `{$ver_name}`");
@@ -169,7 +169,7 @@ class Util {
     public static function verifyFromFile($dbFile) {
         $handle = fopen($dbFile, 'r');
         if ($handle === false) {
-            return null;
+            return "failed to open xdb file `{$dbFile}`";
         }
 
         $r = self::verify($handle);
@@ -435,7 +435,7 @@ class Searcher {
             // open the xdb binary file
             $this->handle = fopen($dbFile, "r");
             if ($this->handle === false) {
-                throw new Exception("failed to open xdb file '%s'", $dbFile);
+                throw new Exception("failed to open xdb file '{$dbFile}'");
             }
 
             $this->vectorIndex = $vectorIndex;
