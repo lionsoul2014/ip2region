@@ -5,9 +5,9 @@
 package org.lionsoul.ip2region.service;
 
 import java.io.IOException;
-import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Queue;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.Condition;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -33,6 +33,9 @@ public class SearcherPool {
 
     // searcher numbers that was loaned out
     private int loanCount;
+
+    // set once the close was called
+    private boolean closed = false;
 
     // static method to create and init the searcher pool
     public static final SearcherPool create(final Config config) throws IOException {
@@ -74,11 +77,16 @@ public class SearcherPool {
         return lc;
     }
 
+    // @throws IllegalStateException if the pool was closed
     public Searcher borrowSearcher() throws InterruptedException {
         lock.lock();
         try {
-            while (pool.isEmpty()) {
+            while (!closed && pool.isEmpty()) {
                 emptyCondition.await();
+            }
+
+            if (closed) {
+                throw new IllegalStateException("searcher pool already closed");
             }
 
             loanCount++;
@@ -91,14 +99,18 @@ public class SearcherPool {
     public void returnSearcher(final Searcher searcher) {
         lock.lock();
         try {
-            pool.add(searcher);
             loanCount--;
-            emptyCondition.signal();
+            if (closed) {
+                closeSearcher(searcher);
+            } else {
+                pool.add(searcher);
+                emptyCondition.signal();
+            }
 
             // check and signal the full condition.
             // pool close
             if (loanCount == 0) {
-                fullCondition.signal();
+                fullCondition.signalAll();
             }
         } finally {
             lock.unlock();
@@ -110,21 +122,27 @@ public class SearcherPool {
         close(10000);
     }
 
+    // close the idle searchers and wait at most timeoutMillis for the borrowed ones,
+    // a searcher returned later is closed by #returnSearcher.
     public void close(long timeoutMillis) throws InterruptedException {
         lock.lock();
         try {
-            while (loanCount > 0) {
-                fullCondition.wait(timeoutMillis);
+            closed = true;
+            emptyCondition.signalAll();
+            while (!pool.isEmpty()) {
+                closeSearcher(pool.poll());
             }
 
-            final Iterator<Searcher> it = pool.iterator();
-            while (it.hasNext()) {
-                final Searcher searcher = it.next();
-                try {searcher.close();} catch (IOException e) {}
-                it.remove();
+            long nanos = TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
+            while (loanCount > 0 && nanos > 0) {
+                nanos = fullCondition.awaitNanos(nanos);
             }
         } finally {
             lock.unlock();
         }
+    }
+
+    private static void closeSearcher(final Searcher searcher) {
+        try {searcher.close();} catch (IOException e) {}
     }
 }
