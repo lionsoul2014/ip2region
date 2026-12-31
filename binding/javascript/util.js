@@ -329,16 +329,22 @@ export function loadHeader(fd) {
     const buffer = Buffer.alloc(HeaderInfoLength);
     const rBytes = fs.readSync(fd, buffer, 0, HeaderInfoLength, 0);
     if (rBytes != HeaderInfoLength) {
-        throw new Error(`incomplete read (${rBytes} read, ${header.HeaderInfoLength} expected)`);
+        throw new Error(`incomplete read (${rBytes} read, ${HeaderInfoLength} expected)`);
     }
     return new Header(buffer);
 }
 
-export function loadHeaderFromFile(dbPath) {
+function withFile(dbPath, callback) {
     const fd = fs.openSync(dbPath, "r");
-    const header = loadHeader(fd);
-    fs.closeSync(fd);
-    return header;
+    try {
+        return callback(fd);
+    } finally {
+        fs.closeSync(fd);
+    }
+}
+
+export function loadHeaderFromFile(dbPath) {
+    return withFile(dbPath, loadHeader);
 }
 
 export function loadVectorIndex(fd) {
@@ -352,10 +358,7 @@ export function loadVectorIndex(fd) {
 }
 
 export function loadVectorIndexFromFile(dbPath) {
-    const fd = fs.openSync(dbPath, "r");
-    const vIndex = loadVectorIndex(fd);
-    fs.closeSync(fd);
-    return vIndex;
+    return withFile(dbPath, loadVectorIndex);
 }
 
 export function loadContent(fd) {
@@ -369,10 +372,7 @@ export function loadContent(fd) {
 }
 
 export function loadContentFromFile(dbPath) {
-    const fd = fs.openSync(dbPath, "r");
-    const content = loadContent(fd);
-    fs.closeSync(fd);
-    return content;
+    return withFile(dbPath, loadContent);
 }
 
 // --- 
@@ -406,7 +406,5 @@ export function verify(fd) {
 }
 
 export function verifyFromFile(dbPath) {
-    const fd = fs.openSync(dbPath, "r");
-    verify(fd);
-    fs.closeSync(fd);
+    return withFile(dbPath, verify);
 }

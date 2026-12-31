@@ -5,12 +5,52 @@
 // util test script
 // @Author Lion <chenxin619315@gmail.com>
 
+import { jest } from '@jest/globals';
+import fs from 'node:fs';
+import { tmpdir } from 'node:os';
 import * as util from '../util.js';
 import path from 'node:path';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dbPath = path.join(__dirname, '..', '..', '..', 'data', 'ip2region_v4.xdb')
+
+test.each([
+    ['loadHeaderFromFile', 255, 'incomplete read (255 read, 256 expected)'],
+    ['loadVectorIndexFromFile', 256, 'incomplete read (0 read, 524288 expected)'],
+    ['loadContentFromFile', 256, 'read failure'],
+    ['verifyFromFile', 256, 'invalid structure version 0'],
+])('%s closes its descriptor on failure', (name, size, message) => {
+    const dir = fs.mkdtempSync(path.join(tmpdir(), 'ip2region-'));
+    const file = path.join(dir, 'test.xdb');
+    const read = fs.readSync;
+    let fd, spy;
+    try {
+        fs.writeFileSync(file, Buffer.alloc(size));
+        spy = jest.spyOn(fs, 'readSync').mockImplementationOnce((opened, ...args) => {
+            fd = opened;
+            if (name === 'loadContentFromFile') throw new Error('read failure');
+            return read(opened, ...args);
+        });
+        let error, statError;
+        try {
+            util[name](file);
+        } catch (err) {
+            error = err;
+        }
+        try {
+            fs.fstatSync(fd);
+            fs.closeSync(fd); // Clean up if the wrapper leaked it.
+        } catch (err) {
+            statError = err;
+        }
+        expect(statError?.code).toBe('EBADF');
+        expect(error?.message).toBe(message);
+    } finally {
+        spy?.mockRestore();
+        fs.rmSync(dir, { recursive: true, force: true });
+    }
+});
 
 test('const print', () => {
     console.log("IPv4: ", util.IPv4.toString());
