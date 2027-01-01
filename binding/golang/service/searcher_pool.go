@@ -6,7 +6,7 @@ package service
 
 import (
 	"fmt"
-	"sync/atomic"
+	"sync"
 	"time"
 
 	"github.com/lionsoul2014/ip2region/binding/golang/xdb"
@@ -25,11 +25,17 @@ type SearcherPool struct {
 	// searcher pool
 	pool chan *xdb.Searcher
 
-	// for pool close
+	// closing is closed once when Close/CloseTimeout begins, waking blocked borrowers.
 	closing chan struct{}
 
-	// searcher number that was loaned out
-	loanCount int32
+	// done is closed once closing has started and all loaned searchers have been closed.
+	done chan struct{}
+
+	// mu guards closed, doneClosed, loanCount, and pool returns while closing.
+	mu         sync.Mutex
+	closed     bool
+	doneClosed bool
+	loanCount  int
 }
 
 func NewSearcherPool(config *Config) (*SearcherPool, error) {
@@ -39,11 +45,10 @@ func NewSearcherPool(config *Config) (*SearcherPool, error) {
 
 	var eExit = false
 	var spObj = &SearcherPool{
-		config: config,
-		pool:   make(chan *xdb.Searcher, config.searchers+1),
-
-		closing:   make(chan struct{}, 1),
-		loanCount: 0,
+		config:  config,
+		pool:    make(chan *xdb.Searcher, config.searchers+1),
+		closing: make(chan struct{}),
+		done:    make(chan struct{}),
 	}
 
 	// error closing
@@ -70,33 +75,65 @@ func NewSearcherPool(config *Config) (*SearcherPool, error) {
 
 // get the loaned count
 func (sp *SearcherPool) LoanCount() int {
-	return int(atomic.LoadInt32(&sp.loanCount))
+	sp.mu.Lock()
+	defer sp.mu.Unlock()
+	return sp.loanCount
 }
 
 func (sp *SearcherPool) BorrowSearcher() *xdb.Searcher {
-	// @Note: still accept searcher borrow while closing,
-	// return nil directly once the pool was closed to avoid blocking forever.
+	// Fast path: do not borrow once the pool has begun closing.
+	select {
+	case <-sp.closing:
+		return nil
+	default:
+	}
+
 	select {
 	case <-sp.closing:
 		return nil
 	case s := <-sp.pool:
-		atomic.AddInt32(&sp.loanCount, 1)
+		sp.mu.Lock()
+		if sp.closed {
+			sp.mu.Unlock()
+			s.Close()
+			return nil
+		}
+		sp.loanCount++
+		sp.mu.Unlock()
 		return s
 	}
 }
 
 func (sp *SearcherPool) ReturnSearcher(searcher *xdb.Searcher) {
-	select {
-	case <-sp.closing:
-		// manually close the searcher
-		searcher.Close()
+	if searcher == nil {
+		return
+	}
 
-		// decrease the loan count
-		atomic.AddInt32(&sp.loanCount, -1)
-	default:
-		// return the searcher
+	sp.mu.Lock()
+	if !sp.closed {
 		sp.pool <- searcher
-		atomic.AddInt32(&sp.loanCount, -1)
+		sp.loanCount--
+		sp.mu.Unlock()
+		return
+	}
+	sp.mu.Unlock()
+
+	// Pool is closing or closed: close the searcher first, then update loanCount
+	// and wake CloseTimeout once all borrowed searchers have been closed.
+	searcher.Close()
+
+	sp.mu.Lock()
+	sp.loanCount--
+	if sp.loanCount == 0 {
+		sp.closeDoneLocked()
+	}
+	sp.mu.Unlock()
+}
+
+func (sp *SearcherPool) closeDoneLocked() {
+	if !sp.doneClosed {
+		sp.doneClosed = true
+		close(sp.done)
 	}
 }
 
@@ -105,24 +142,41 @@ func (sp *SearcherPool) Close() {
 }
 
 func (sp *SearcherPool) CloseTimeout(d time.Duration) {
-	close(sp.closing)
-
-	// wait timeout
-	timer := time.NewTimer(d)
-	defer timer.Stop()
-
-	for {
-		// check if all the loaned searchers was closed
-		lc, left := sp.LoanCount(), len(sp.pool)
-		if lc == 0 && left == 0 {
-			break
+	sp.mu.Lock()
+	if !sp.closed {
+		sp.closed = true
+		close(sp.closing)
+		if sp.loanCount == 0 {
+			sp.closeDoneLocked()
 		}
+	}
+	sp.mu.Unlock()
 
+	// Drain and close all idle searchers currently in the pool.
+	for draining := true; draining; {
 		select {
 		case s := <-sp.pool:
 			s.Close()
-		case <-timer.C:
-			return
+		default:
+			draining = false
 		}
+	}
+
+	select {
+	case <-sp.done:
+		return
+	default:
+	}
+
+	if d <= 0 {
+		return
+	}
+
+	timer := time.NewTimer(d)
+	defer timer.Stop()
+
+	select {
+	case <-sp.done:
+	case <-timer.C:
 	}
 }
