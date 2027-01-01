@@ -16,7 +16,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         enable-cache: true
         cache-dependency-glob: scripts/ci/uv.lock
@@ -80,7 +80,7 @@ runs:
         key: maven-${{ github.job }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles(format('{0}/pom.xml', inputs.component)) }}
 
     - if: inputs.toolchain == 'node'
-      uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version: ${{ inputs.version }}
 
@@ -115,7 +115,7 @@ runs:
       run: luarocks install luacheck 1.2.0
 
     - if: inputs.toolchain == 'php'
-      uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+      uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
       with:
         php-version: ${{ inputs.version }}
         coverage: none
